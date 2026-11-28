@@ -1,1 +1,228 @@
-# ReviewStories-
+# ⭐ Review Stories
+
+**Log the books, TV, films and music you finish, rate them in stars, and turn any review into an Instagram story.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Built with Expo](https://img.shields.io/badge/Built%20with-Expo-000020?logo=expo&logoColor=white)](https://expo.dev)
+[![React Native](https://img.shields.io/badge/React%20Native-0.83-61DAFB?logo=react&logoColor=white)](https://reactnative.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![PWA Ready](https://img.shields.io/badge/PWA-Ready-5A0FC8?logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
+
+---
+
+## 📖 What is Review Stories?
+
+Review Stories is a quiet place to log what you have read, watched and listened to. Each entry has a title, a creator, cover art, a rating from one to five stars, the date you finished it and an optional comment or quote.
+
+Any entry can become a story image sized for Instagram, with the cover, the stars, the date and your comment laid out inside the parts of the screen Instagram does not cover. You then share it from the system share sheet or save it as a PNG.
+
+There is no account, no backend and no tracking. Everything is stored on the device.
+
+---
+
+## ✨ Features
+
+- 📝 **History** — a list of everything you have logged, newest first, filterable by type
+- 🎬 **Four types** — film, TV, book and music, each with its own colour and wording ("Watched on", "Finished on", "Listened on")
+- ⭐ **Star ratings** — tap or drag across the row to set one to five; stars fade out above the value
+- 🖼️ **Cover art** — pick an image, which is downscaled before it is stored
+- 💬 **Comment or quote** — up to 280 characters
+- 📅 **Date consumed** — the browser's date input on web, a native picker on iOS and Android
+- 📸 **Story export** — a 1080×1920 image in a light or dark style, shared or saved as a PNG
+- 🫧 **Drifting background** — pink and blue washes that move slowly, and hold still if reduced motion is on
+- 🌐 **PWA** — installable, with a service worker for offline use
+- ℹ️ **About screen** — version, licence and credits
+
+---
+
+## 🗂️ Project Structure
+
+```
+ReviewStories/
+├── app/
+│   ├── _layout.tsx           # Root layout: fonts, transparent nav theme, background, service worker
+│   ├── +html.tsx             # Web <head>: manifest, icons, focus styles
+│   ├── index.tsx             # History: type filter, review cards, add button
+│   ├── edit.tsx              # Create and edit bottom sheet
+│   ├── story.tsx             # Story preview, style switch, share and save
+│   └── about.tsx             # About, licence and credits
+├── components/
+│   ├── Background.tsx        # Dot grid and drifting pink and blue washes
+│   ├── GlassCard.tsx         # Frosted card
+│   ├── Btn.tsx               # Gradient primary and outline buttons
+│   ├── BlueFill.tsx          # The blue gradient, as a fill
+│   ├── CategoryChips.tsx     # Type chips for the form and the filter
+│   ├── StarRating.tsx        # Tap or drag one to five stars
+│   ├── ReviewCard.tsx        # One row of the history
+│   ├── DateField.tsx         # Native date picker (DateField.web.tsx on web)
+│   ├── StoryCanvas.tsx       # The 1080×1920 story image
+│   └── AppIcon.tsx           # The icon, drawn in SVG for the About screen
+├── storage/
+│   ├── storage.ts            # AsyncStorage read and write
+│   └── ReviewsContext.tsx    # Reviews state and save/remove
+├── theme/
+│   ├── colours.ts            # Palette, category colours, gradient
+│   ├── typography.ts         # Fonts, sizes, radii, touch targets
+│   └── modal.ts              # Bottom sheet tokens
+├── types/
+│   └── review.ts             # Review, Category, StoryVariant
+├── utils/
+│   ├── exportStory.web.ts    # Render the story to a PNG, share or download (web)
+│   ├── exportStory.ts        # Native stub
+│   ├── pickCover.ts          # Image picker and downscaling
+│   ├── confirm.ts            # Alerts that also work on web
+│   ├── review.ts             # IDs, dates, slugs
+│   └── storySize.ts          # 1080×1920
+├── scripts/
+│   └── make-icons.mjs        # Draws the icon and renders every size
+├── public/
+│   ├── manifest.json         # PWA manifest
+│   ├── service-worker.js     # Network first, falls back to cache
+│   └── …                     # Icons, written by npm run icons
+└── netlify.toml              # Build and redirect settings
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org) ≥ 20
+- For iOS: Xcode with an iOS Simulator
+- For Android: Android Studio with an emulator
+
+### Installation
+
+```bash
+git clone https://github.com/lucasfr/ReviewStories.git
+cd ReviewStories
+npm install
+npm run icons
+```
+
+`npm run icons` draws the app icon and writes the PNGs that `app.json` and the PWA manifest point at. Run it once before the first start, and again if you change the artwork.
+
+### Run as a web app
+
+```bash
+npm run web
+```
+
+### Run on iOS or Android
+
+```bash
+npx expo run:ios
+npx expo run:android
+```
+
+Story export is web only for now. On native the story screen shows a preview and a note.
+
+### Build and deploy the PWA
+
+```bash
+npm run build:web
+npx serve dist
+```
+
+Open it in Chrome and the install prompt appears in the address bar. On iOS, use Share, then Add to Home Screen.
+
+The repo includes a `netlify.toml` that builds with `npx expo export --platform web`, publishes `dist` and rewrites every route to `index.html`.
+
+### Other scripts
+
+| Script | What it does |
+|--------|--------------|
+| `npm run typecheck` | Runs TypeScript with no output |
+| `npm run icons` | Redraws the icon and every PNG size |
+
+---
+
+## 📸 How the story image works
+
+- The story is drawn at a fixed **1080×1920** and scaled down for the preview, so the exported PNG is always full size.
+- Instagram covers roughly the top 220px and bottom 280px of a story, so the content sits between them.
+- The PNG is rendered ahead of time, as soon as the story opens or the style changes. Browsers only allow `navigator.share` straight from a tap, so the button stays disabled until the image is ready.
+- Where the browser can share files, **Share story** opens the system share sheet, where Instagram appears. Everywhere else, **Save image** downloads the PNG and you add it to a story from your photos. A web app cannot open Instagram directly.
+- The story uses its own fixed palette, so the export never depends on the device.
+
+### Things to know
+
+- **Reviews live in browser storage.** Clearing the site's data deletes them, and there is no export or backup yet.
+- **Covers are downscaled** to a 720px wide JPEG before they are stored, because web storage is small. If a save fails, a smaller image will fix it.
+- **The icon is drawn twice**: as SVG in `scripts/make-icons.mjs` for the PNGs and as `components/AppIcon.tsx` for the About screen. Change both together.
+
+---
+
+## 🎨 Design System
+
+The palette comes from TallyApp, and the app is light only. Cormorant Garamond and the named size and radius scales follow music.log. The glass surfaces, dot grid and bottom sheets follow Bear with Me.
+
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `bg` | `#EEF4FA` | Page |
+| `text` | `#2C3947` | Headings and body |
+| `textMuted` | `#7A90A0` | Secondary text |
+| `textDim` | `#B0C0CC` | Placeholders only |
+| Blue | `#44ACFF` | Primary buttons, film |
+| Light blue | `#89D4FF` | Music |
+| Pink | `#FE9EC7` | TV |
+| Yellow | `#F9F6C4` | Books |
+| Gold | `#FFD02E` | Stars |
+
+Gold is the one colour that is not from TallyApp, because its yellow is too pale to read as a star.
+
+**Fonts:** Cormorant Garamond (titles) · Lato (everything else)
+
+### Customising
+
+| To change | Edit |
+|-----------|------|
+| Types, their colours and wording | `CATEGORIES` in `theme/colours.ts` |
+| Story layout and sizes | `components/StoryCanvas.tsx` |
+| Instagram safe zones | `SAFE_TOP` and `SAFE_BOTTOM` in `components/StoryCanvas.tsx` |
+| Palette | `LIGHT` and `DARK` in `theme/colours.ts` (`DARK` is only used by the dark story style) |
+| Background motion | `DriftingWashes` in `components/Background.tsx` |
+| Icon | `scripts/make-icons.mjs` and `components/AppIcon.tsx` |
+
+---
+
+## 📦 Dependencies
+
+| Package | Version | Purpose |
+|---------|---------|---------|
+| `expo` | ~55 | Framework and build tooling |
+| `expo-router` | ~55 | File-based navigation |
+| `expo-blur` | ~55 | Frosted glass surfaces |
+| `expo-linear-gradient` | ~55 | The blue gradient buttons |
+| `expo-image-picker` | ~55 | Choosing cover art |
+| `expo-font` | ~55 | Loading fonts |
+| `expo-status-bar` | ~55 | Status bar style |
+| `@react-navigation/native` | ^7 | Transparent navigation theme |
+| `@react-native-async-storage/async-storage` | 2.2.0 | Local storage of reviews |
+| `@react-native-community/datetimepicker` | 8.6.0 | Native date picker |
+| `react-native-svg` | 15.15.3 | Stars, background, icon |
+| `react-native-safe-area-context` | 5.6.2 | Safe area insets |
+| `react-native-screens` | 4.23.0 | Native screens |
+| `react-native-web` | ^0.21.0 | Web target |
+| `html-to-image` | ^1.11.13 | Rendering the story to a PNG on web |
+| `@expo-google-fonts/cormorant-garamond` | ~0.3.0 | Title font |
+| `@expo-google-fonts/lato` | ~0.3.0 | Body font |
+| `@expo/vector-icons` | ^15.0.2 | Interface icons |
+| `sharp` | ^0.34.5 | Rendering the icon PNGs (dev) |
+
+---
+
+## 👥 Authors
+
+| Role | Name |
+|------|------|
+| Developer and designer | Lucas França · [lfranca.uk](https://lfranca.uk) |
+
+---
+
+## 📄 Licence
+
+Released under the [MIT License](./LICENSE).
+
+Copyright © Lucas França, 2026
