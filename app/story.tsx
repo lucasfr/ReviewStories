@@ -8,14 +8,22 @@ import { Btn } from '../components/Btn';
 import { StoryCanvas } from '../components/StoryCanvas';
 import { useReviews } from '../storage/ReviewsContext';
 import { BLUE_BORDER, ON_BLUE_TEXT, useColours } from '../theme/colours';
+import type { CoverColours } from '../theme/coverPalette';
 import { FONTS, RADIUS, SIZES, TOUCH } from '../theme/typography';
 import type { StoryVariant } from '../types/review';
+import { canExtractColours, extractCoverColours } from '../utils/coverColours';
 import { canShareFiles, downloadBlob, renderStoryPng, shareBlob } from '../utils/exportStory';
 import { notify } from '../utils/confirm';
 import { slug } from '../utils/review';
 import { STORY_W } from '../utils/storySize';
 
 type Status = 'idle' | 'rendering' | 'ready' | 'error';
+
+const VARIANT_LABEL: Record<StoryVariant, string> = {
+  light: 'Light',
+  dark: 'Dark',
+  cover: 'Cover colours',
+};
 
 export default function StoryScreen() {
   const c = useColours();
@@ -31,15 +39,34 @@ export default function StoryScreen() {
   const [status, setStatus] = useState<Status>('idle');
   const [blob, setBlob] = useState<Blob | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [coverColours, setCoverColours] = useState<CoverColours | null>(null);
 
   const exportSupported = Platform.OS === 'web';
   const previewW = Math.min(width - 56, 340);
   const scale = previewW / STORY_W;
 
+  // The cover style needs the cover's colours before it can be drawn.
+  useEffect(() => {
+    if (variant !== 'cover' || !review?.cover) return;
+    let cancelled = false;
+    setCoverColours(null);
+    extractCoverColours(review.cover).then(colours => {
+      if (!cancelled) setCoverColours(colours);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [variant, review?.cover]);
+
   // Render the PNG ahead of time. navigator.share only works straight from a tap, so the image
   // has to exist already when the person presses Share.
   useEffect(() => {
     if (!review || !exportSupported) return;
+    if (variant === 'cover' && review.cover && !coverColours) {
+      setStatus('rendering');
+      setBlob(null);
+      return;
+    }
     let cancelled = false;
     setStatus('rendering');
     setBlob(null);
@@ -59,7 +86,7 @@ export default function StoryScreen() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [review, variant, exportSupported]);
+  }, [review, variant, coverColours, exportSupported]);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -77,6 +104,8 @@ export default function StoryScreen() {
   }
 
   const filename = `review-story-${slug(review.title)}.png`;
+  const variants: StoryVariant[] =
+    review.cover && canExtractColours ? ['light', 'dark', 'cover'] : ['light', 'dark'];
 
   const onShare = async () => {
     if (!blob) return;
@@ -139,12 +168,12 @@ export default function StoryScreen() {
         }}
       >
         <View style={{ transform: [{ scale }], transformOrigin: 'top left' }}>
-          <StoryCanvas ref={canvasRef} review={review} variant={variant} />
+          <StoryCanvas ref={canvasRef} review={review} variant={variant} coverColours={coverColours} />
         </View>
       </View>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {(['light', 'dark'] as StoryVariant[]).map(v => {
+        {variants.map(v => {
           const selected = v === variant;
           return (
             <Pressable
@@ -152,7 +181,7 @@ export default function StoryScreen() {
               onPress={() => setVariant(v)}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              accessibilityLabel={`${v === 'light' ? 'Light' : 'Dark'} story`}
+              accessibilityLabel={`${VARIANT_LABEL[v]} story`}
               hitSlop={{ top: 4, bottom: 4 }}
               style={{
                 minHeight: TOUCH.pill,
@@ -172,7 +201,7 @@ export default function StoryScreen() {
                   selected ? ON_BLUE_TEXT : null,
                 ]}
               >
-                {v === 'light' ? 'Light' : 'Dark'}
+                {VARIANT_LABEL[v]}
               </Text>
             </Pressable>
           );

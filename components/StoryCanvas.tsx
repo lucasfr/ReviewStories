@@ -2,29 +2,49 @@ import { forwardRef } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { Review, StoryVariant } from '../types/review';
 import { CATEGORIES, DARK, LIGHT } from '../theme/colours';
+import { coverPalette, DEFAULT_COVER_COLOURS, type CoverColours } from '../theme/coverPalette';
 import { FONTS } from '../theme/typography';
 import { formatDate } from '../utils/review';
 import { STORY_H, STORY_W } from '../utils/storySize';
+import { AppIcon } from './AppIcon';
 import { Background } from './Background';
 import { StarRating } from './StarRating';
 
 interface Props {
   review: Review;
   variant: StoryVariant;
+  /** Colours read from the cover, used by the 'cover' style. */
+  coverColours?: CoverColours | null;
 }
 
-// Instagram covers roughly the top 220px (profile bar) and bottom 280px (reply bar) of a
-// story, so everything sits between those. All sizes are px on a 1080x1920 canvas.
-const SAFE_TOP = 220;
-const SAFE_BOTTOM = 280;
+/** Printed at the foot of every story. */
+export const SHARE_URL = 'reviewstories.lfranca.uk';
+
+// Layout, in px on the 1080x1920 canvas. Instagram's reply bar covers roughly the bottom 280px,
+// so the footer sits just above it and the content block is centred in the space above the footer.
+// The content starts a little higher than Instagram's usual top margin; it is centred, so the
+// first thing near the top is the small category pill.
+const CONTENT_TOP = 150;
+const REPLY_BAR = 280;
+const FOOTER_H = 56;
+const FOOTER_GAP = 8; // footer to reply bar
+const FOOTER_CLEAR = 20; // content to footer
 
 /**
  * The image that becomes the story. Always drawn at full size; the preview screen scales it
  * down with a transform. It uses its own fixed palette so the export never depends on the
  * device's light or dark setting.
  */
-export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas({ review, variant }, ref) {
-  const p = variant === 'dark' ? DARK : LIGHT;
+export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas(
+  { review, variant, coverColours },
+  ref
+) {
+  const p =
+    variant === 'cover'
+      ? coverPalette(coverColours ?? DEFAULT_COVER_COLOURS)
+      : variant === 'dark'
+        ? DARK
+        : LIGHT;
   const meta = CATEGORIES[review.category];
   const quote = review.comment?.trim();
 
@@ -44,8 +64,8 @@ export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas({ review
       <View
         style={{
           ...StyleSheet.absoluteFillObject,
-          paddingTop: SAFE_TOP,
-          paddingBottom: SAFE_BOTTOM,
+          paddingTop: CONTENT_TOP,
+          paddingBottom: REPLY_BAR + FOOTER_GAP + FOOTER_H + FOOTER_CLEAR,
           paddingHorizontal: 90,
           alignItems: 'center',
           justifyContent: 'center',
@@ -153,6 +173,26 @@ export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas({ review
             {`\u201C${quote}\u201D`}
           </Text>
         ) : null}
+      </View>
+
+      {/* Footer: the logo and the web address, small, just above the reply bar */}
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: REPLY_BAR + FOOTER_GAP,
+          height: FOOTER_H,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 16,
+        }}
+      >
+        <AppIcon size={FOOTER_H} />
+        <Text style={{ fontFamily: FONTS.body, fontSize: 30, letterSpacing: 0.5, color: p.textMuted }}>
+          {SHARE_URL}
+        </Text>
       </View>
     </View>
   );

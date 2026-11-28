@@ -17,4 +17,4 @@ export interface Review {
   updatedAt: string;
 }
 
-export type StoryVariant = 'light' | 'dark';
+export type StoryVariant = 'light' | 'dark' | 'cover';

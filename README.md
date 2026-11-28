@@ -28,7 +28,7 @@ There is no account, no backend and no tracking. Everything is stored on the dev
 - 🖼️ **Cover art** — pick an image, which is downscaled before it is stored
 - 💬 **Comment or quote** — up to 280 characters
 - 📅 **Date consumed** — the browser's date input on web, a native picker on iOS and Android
-- 📸 **Story export** — a 1080×1920 image in a light or dark style, shared or saved as a PNG
+- 📸 **Story export** — a 1080×1920 image in a light, dark or cover-colour style, with the logo and web address at the foot, shared or saved as a PNG
 - 🫧 **Drifting background** — pink and blue washes that move slowly, and hold still if reduced motion is on
 - 🌐 **PWA** — installable, with a service worker for offline use
 - ℹ️ **About screen** — version, licence and credits
@@ -62,6 +62,7 @@ ReviewStories/
 │   └── ReviewsContext.tsx    # Reviews state and save/remove
 ├── theme/
 │   ├── colours.ts            # Palette, category colours, gradient
+│   ├── coverPalette.ts       # Story palette built from a cover's colours
 │   ├── typography.ts         # Fonts, sizes, radii, touch targets
 │   └── modal.ts              # Bottom sheet tokens
 ├── types/
@@ -69,6 +70,8 @@ ReviewStories/
 ├── utils/
 │   ├── exportStory.web.ts    # Render the story to a PNG, share or download (web)
 │   ├── exportStory.ts        # Native stub
+│   ├── coverColours.web.ts   # Read a cover's main colours (web)
+│   ├── coverColours.ts       # Native stub
 │   ├── pickCover.ts          # Image picker and downscaling
 │   ├── confirm.ts            # Alerts that also work on web
 │   ├── review.ts             # IDs, dates, slugs
@@ -166,7 +169,8 @@ After the first visit the app works offline. The service worker caches the app a
 ## 📸 How the story image works
 
 - The story is drawn at a fixed **1080×1920** and scaled down for the preview, so the exported PNG is always full size.
-- Instagram covers roughly the top 220px and bottom 280px of a story, so the content sits between them.
+- Instagram covers roughly the bottom 280px of a story with its reply bar. The logo and `reviewstories.lfranca.uk` sit just above it, and the content is centred in the space above them.
+- The **Cover colours** style reads the three main colours of the cover on a small canvas and builds the background from them, always dark enough for white text. It needs a cover and works on web only.
 - The PNG is rendered ahead of time, as soon as the story opens or the style changes. Browsers only allow `navigator.share` straight from a tap, so the button stays disabled until the image is ready.
 - Where the browser can share files, **Share story** opens the system share sheet, where Instagram appears. Everywhere else, **Save image** downloads the PNG and you add it to a story from your photos. A web app cannot open Instagram directly.
 - The story uses its own fixed palette, so the export never depends on the device.
@@ -205,8 +209,9 @@ Gold is the one colour that is not from TallyApp, because its yellow is too pale
 |-----------|------|
 | Types, their colours and wording | `CATEGORIES` in `theme/colours.ts` |
 | Story layout and sizes | `components/StoryCanvas.tsx` |
-| Instagram safe zones | `SAFE_TOP` and `SAFE_BOTTOM` in `components/StoryCanvas.tsx` |
-| Palette | `LIGHT` and `DARK` in `theme/colours.ts` (`DARK` is only used by the dark story style) |
+| Footer address | `SHARE_URL` in `components/StoryCanvas.tsx` |
+| Where the content and footer sit | `CONTENT_TOP`, `REPLY_BAR` and the `FOOTER_*` constants in `components/StoryCanvas.tsx` |
+| Palette | `LIGHT` and `DARK` in `theme/colours.ts` (`DARK` is only used by the story styles) |
 | Background motion | `DriftingWashes` in `components/Background.tsx` |
 | Icon | `scripts/make-icons.mjs` and `components/AppIcon.tsx` |
 
