@@ -73,11 +73,27 @@ export function ReviewCard({ review, onEdit, onStory }: Props) {
               {review.creator}
             </Text>
           ) : null}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 4, marginTop: 2 }}>
             <StarRating value={review.rating} size={16} />
             <Text style={{ fontFamily: FONTS.body, fontSize: SIZES.labelSmall, color: c.textMuted }}>
               {formatDateShort(review.consumedOn)}
             </Text>
+            {review.abandoned ? (
+              <View
+                style={{
+                  paddingHorizontal: 8,
+                  paddingVertical: 2,
+                  borderRadius: RADIUS.pill,
+                  backgroundColor: 'rgba(254,158,199,0.22)',
+                  borderWidth: 1,
+                  borderColor: CATEGORIES.tv.border,
+                }}
+              >
+                <Text style={{ fontFamily: FONTS.bodyBold, fontSize: SIZES.tiny, color: c.danger }}>
+                  {typeof review.progress === 'number' ? `Abandoned · ${review.progress}%` : 'Abandoned'}
+                </Text>
+              </View>
+            ) : null}
           </View>
           {review.comment ? (
             <Text

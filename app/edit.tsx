@@ -6,6 +6,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -16,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Btn } from '../components/Btn';
 import { CategoryChips } from '../components/CategoryChips';
 import { DateField } from '../components/DateField';
+import { PercentSlider } from '../components/PercentSlider';
 import { StarRating } from '../components/StarRating';
 import { useReviews } from '../storage/ReviewsContext';
 import { CATEGORIES, useColours } from '../theme/colours';
@@ -45,6 +47,8 @@ function EditForm({ existing }: { existing?: Review }) {
   const [creator, setCreator] = useState(existing?.creator ?? '');
   const [cover, setCover] = useState<string | undefined>(existing?.cover);
   const [rating, setRating] = useState(existing?.rating ?? 0);
+  const [abandoned, setAbandoned] = useState(existing?.abandoned ?? false);
+  const [progress, setProgress] = useState(existing?.progress ?? 50);
   const [consumedOn, setConsumedOn] = useState(existing?.consumedOn ?? todayISO());
   const [comment, setComment] = useState(existing?.comment ?? '');
   const [busy, setBusy] = useState(false);
@@ -97,6 +101,8 @@ function EditForm({ existing }: { existing?: Review }) {
       creator: creator.trim() || undefined,
       cover,
       rating,
+      abandoned: abandoned || undefined,
+      progress: abandoned ? progress : undefined,
       comment: comment.trim() || undefined,
       consumedOn,
       createdAt: existing?.createdAt ?? now,
@@ -210,7 +216,51 @@ function EditForm({ existing }: { existing?: Review }) {
               <StarRating value={rating} onChange={setRating} size={42} />
             </View>
 
-            <Text style={label}>{meta.verb} on</Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginTop: 18,
+              }}
+            >
+              <View style={{ flex: 1, paddingRight: 12 }}>
+                <Text
+                  style={{
+                    fontFamily: FONTS.bodyBold,
+                    fontSize: SIZES.label,
+                    letterSpacing: 0.8,
+                    textTransform: 'uppercase',
+                    color: c.text,
+                  }}
+                >
+                  Abandoned
+                </Text>
+                <Text style={{ fontFamily: FONTS.body, fontSize: SIZES.bodySmall, color: c.textMuted }}>
+                  Stopped before the end
+                </Text>
+              </View>
+              <Switch
+                value={abandoned}
+                onValueChange={setAbandoned}
+                trackColor={{ false: c.track, true: c.primary }}
+                thumbColor="#FFFFFF"
+                ios_backgroundColor={c.track}
+                accessibilityLabel="Abandoned"
+              />
+            </View>
+
+            {abandoned ? (
+              <>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                  <Text style={label}>How far did you get?</Text>
+                  <Text style={{ fontFamily: FONTS.bodyBold, fontSize: SIZES.body, color: c.text }}>{progress}%</Text>
+                </View>
+                <PercentSlider value={progress} onChange={setProgress} />
+              </>
+            ) : null}
+
+            <Text style={label}>{abandoned ? 'Abandoned' : meta.verb} on</Text>
             <DateField value={consumedOn} onChange={setConsumedOn} />
 
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>

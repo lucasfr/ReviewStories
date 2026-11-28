@@ -35,6 +35,8 @@ export interface Palette {
   star: string;
   starStroke: string;
   starEmpty: string;
+  /** Unfilled part of a slider. */
+  track: string;
   danger: string;
 }
 
@@ -62,6 +64,7 @@ export const LIGHT: Palette = {
   star: '#FFD02E',
   starStroke: '#E0A800',
   starEmpty: 'rgba(44,57,71,0.12)',
+  track: 'rgba(44,57,71,0.12)',
   danger: '#C2185B',
 };
 
@@ -89,6 +92,7 @@ export const DARK: Palette = {
   star: '#FFD54A',
   starStroke: '#E6B000',
   starEmpty: 'rgba(238,244,250,0.16)',
+  track: 'rgba(238,244,250,0.16)',
   danger: '#FE9EC7',
 };
 

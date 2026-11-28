@@ -10,6 +10,10 @@ export interface Review {
   cover?: string;
   /** Whole stars, 1 to 5. */
   rating: number;
+  /** Stopped before the end. */
+  abandoned?: boolean;
+  /** How far through it you got, 0 to 100. Only set when abandoned. */
+  progress?: number;
   comment?: string;
   /** Date consumed or finished, as yyyy-mm-dd. */
   consumedOn: string;

@@ -15,7 +15,7 @@ const STEPS: { icon: React.ComponentProps<typeof Ionicons>['name']; title: strin
   {
     icon: 'add-circle-outline',
     title: 'Log it',
-    body: 'Add a book, TV show, film or album. Give it one to five stars, the date you finished it and an optional comment or quote.',
+    body: 'Add a book, TV show, film or album. Give it one to five stars and the date you finished it, or mark it abandoned and how far you got. Add a comment or quote if you like.',
   },
   {
     icon: 'albums-outline',

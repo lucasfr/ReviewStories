@@ -155,7 +155,9 @@ export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas(
             textAlign: 'center',
           }}
         >
-          {meta.verb} on {formatDate(review.consumedOn)}
+          {review.abandoned
+            ? `Abandoned${typeof review.progress === 'number' ? ` at ${review.progress}%` : ''} on ${formatDate(review.consumedOn)}`
+            : `${meta.verb} on ${formatDate(review.consumedOn)}`}
         </Text>
 
         {quote ? (

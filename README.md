@@ -12,7 +12,7 @@
 
 ## 📖 What is Review Stories?
 
-Review Stories is a quiet place to log what you have read, watched and listened to. Each entry has a title, a creator, cover art, a rating from one to five stars, the date you finished it and an optional comment or quote.
+Review Stories is a quiet place to log what you have read, watched and listened to. Each entry has a title, a creator, cover art, a rating from one to five stars, the date you finished it (or that you abandoned it, and how far you got) and an optional comment or quote.
 
 Any entry can become a story image sized for Instagram, with the cover, the stars, the date and your comment laid out inside the parts of the screen Instagram does not cover. You then share it from the system share sheet or save it as a PNG.
 
@@ -28,6 +28,7 @@ There is no account, no backend and no tracking. Everything is stored on the dev
 - 🖼️ **Cover art** — pick an image, which is downscaled before it is stored
 - 💬 **Comment or quote** — up to 280 characters
 - 📅 **Date consumed** — the browser's date input on web, a native picker on iOS and Android
+- 🚫 **Abandoned** — mark something you stopped before the end, and how far you got as a percentage; it shows on the card and in the story
 - 📸 **Story export** — a 1080×1920 image in a light, dark or cover-colour style, with the logo and web address at the foot, shared or saved as a PNG
 - 🫧 **Drifting background** — pink and blue washes that move slowly, and hold still if reduced motion is on
 - 🌐 **PWA** — installable, with a service worker for offline use
@@ -53,6 +54,7 @@ ReviewStories/
 │   ├── BlueFill.tsx          # The blue gradient, as a fill
 │   ├── CategoryChips.tsx     # Type chips for the form and the filter
 │   ├── StarRating.tsx        # Tap or drag one to five stars
+│   ├── PercentSlider.tsx     # Percentage slider with fine-adjust buttons
 │   ├── ReviewCard.tsx        # One row of the history
 │   ├── DateField.tsx         # Native date picker (DateField.web.tsx on web)
 │   ├── StoryCanvas.tsx       # The 1080×1920 story image
