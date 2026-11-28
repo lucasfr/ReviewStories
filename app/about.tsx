@@ -15,7 +15,7 @@ const STEPS: { icon: React.ComponentProps<typeof Ionicons>['name']; title: strin
   {
     icon: 'add-circle-outline',
     title: 'Log it',
-    body: 'Add a book, TV show, film or album. Give it one to five stars and the date you finished it, or mark it abandoned and how far you got. Add a comment or quote if you like.',
+    body: 'Add a book, comic, TV show, film, game or album. Give it one to five stars and the date you finished it, or mark it abandoned and how far you got. Add a comment or quote if you like.',
   },
   {
     icon: 'albums-outline',
@@ -101,7 +101,7 @@ export default function AboutScreen() {
         <View style={{ padding: 18 }}>
           <Text style={cardLabel}>Why this exists</Text>
           <Text style={{ fontFamily: FONTS.body, fontSize: SIZES.bodySmall, color: c.textMuted, lineHeight: 24 }}>
-            A quiet place to log the books, shows, films and albums you finish, with a rating, the date and a
+            A quiet place to log the books, comics, shows, films, games and albums you finish, with a rating, the date and a
             line or two about what you thought. Any entry can become a story image for Instagram, without
             opening a design tool.
           </Text>

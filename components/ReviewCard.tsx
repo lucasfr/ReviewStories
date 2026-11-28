@@ -2,7 +2,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import type { Review } from '../types/review';
 import { CATEGORIES, categoryText, useColours } from '../theme/colours';
 import { FONTS, RADIUS, SIZES } from '../theme/typography';
-import { formatDateShort } from '../utils/review';
+import { coverShapeOf, formatDateShort } from '../utils/review';
 import { Btn } from './Btn';
 import { GlassCard } from './GlassCard';
 import { StarRating } from './StarRating';
@@ -16,6 +16,7 @@ interface Props {
 export function ReviewCard({ review, onEdit, onStory }: Props) {
   const c = useColours();
   const meta = CATEGORIES[review.category];
+  const thumb = coverShapeOf(review) === 'square' ? { w: 72, h: 72 } : { w: 64, h: 96 };
 
   return (
     <GlassCard>
@@ -28,14 +29,14 @@ export function ReviewCard({ review, onEdit, onStory }: Props) {
         {review.cover ? (
           <Image
             source={{ uri: review.cover }}
-            style={{ width: 64, height: 96, borderRadius: RADIUS.sm }}
+            style={{ width: thumb.w, height: thumb.h, borderRadius: RADIUS.sm }}
             resizeMode="cover"
           />
         ) : (
           <View
             style={{
-              width: 64,
-              height: 96,
+              width: thumb.w,
+              height: thumb.h,
               borderRadius: RADIUS.sm,
               backgroundColor: meta.fill,
               borderWidth: 1,

@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import type { CoverShape } from '../types/review';
 
 // Covers are stored as data URLs in local storage, which is small on web, so they are
 // downscaled to a thumbnail-sized JPEG first. 720px wide is plenty for a 540px cover
@@ -28,13 +29,16 @@ function downscaleWeb(uri: string): Promise<string> {
   });
 }
 
-/** Opens the photo library and returns a data URL, or null if the user cancelled. */
-export async function pickCover(): Promise<string | null> {
+/**
+ * Opens the photo library and returns a data URL, or null if the user cancelled. On native the
+ * crop frame matches the cover shape; on web the cover is centre-cropped when it is drawn.
+ */
+export async function pickCover(shape: CoverShape = 'portrait'): Promise<string | null> {
   const isWeb = Platform.OS === 'web';
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     allowsEditing: !isWeb,
-    aspect: [2, 3],
+    aspect: shape === 'square' ? [1, 1] : [2, 3],
     quality: 0.6,
     base64: !isWeb,
   });

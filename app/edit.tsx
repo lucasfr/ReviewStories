@@ -18,15 +18,16 @@ import { Btn } from '../components/Btn';
 import { CategoryChips } from '../components/CategoryChips';
 import { DateField } from '../components/DateField';
 import { PercentSlider } from '../components/PercentSlider';
+import { ShapeChips } from '../components/ShapeChips';
 import { StarRating } from '../components/StarRating';
 import { useReviews } from '../storage/ReviewsContext';
 import { CATEGORIES, useColours } from '../theme/colours';
 import { MODAL_SHEET, modalHandle } from '../theme/modal';
 import { FONTS, RADIUS, SIZES, TOUCH } from '../theme/typography';
-import type { Category, Review } from '../types/review';
+import type { Category, CoverShape, Review } from '../types/review';
 import { confirmAsync, notify } from '../utils/confirm';
 import { pickCover } from '../utils/pickCover';
-import { COMMENT_MAX, newId, todayISO } from '../utils/review';
+import { COMMENT_MAX, defaultCoverShape, newId, todayISO } from '../utils/review';
 
 // Wait for storage before building the form, so an edit opens with the saved values.
 export default function EditScreen() {
@@ -46,6 +47,8 @@ function EditForm({ existing }: { existing?: Review }) {
   const [title, setTitle] = useState(existing?.title ?? '');
   const [creator, setCreator] = useState(existing?.creator ?? '');
   const [cover, setCover] = useState<string | undefined>(existing?.cover);
+  // null means automatic: square for music, portrait for everything else.
+  const [coverShape, setCoverShape] = useState<CoverShape | null>(existing?.coverShape ?? null);
   const [rating, setRating] = useState(existing?.rating ?? 0);
   const [abandoned, setAbandoned] = useState(existing?.abandoned ?? false);
   const [progress, setProgress] = useState(existing?.progress ?? 50);
@@ -54,6 +57,8 @@ function EditForm({ existing }: { existing?: Review }) {
   const [busy, setBusy] = useState(false);
 
   const meta = CATEGORIES[category];
+  const shape = coverShape ?? defaultCoverShape(category);
+  const thumb = shape === 'square' ? { w: 80, h: 80 } : { w: 64, h: 96 };
   const canSave = title.trim().length > 0 && rating >= 1 && !busy;
 
   const label = {
@@ -83,7 +88,7 @@ function EditForm({ existing }: { existing?: Review }) {
 
   const chooseCover = async () => {
     try {
-      const uri = await pickCover();
+      const uri = await pickCover(shape);
       if (uri) setCover(uri);
     } catch {
       notify('Could not load that image.');
@@ -100,6 +105,7 @@ function EditForm({ existing }: { existing?: Review }) {
       title: title.trim(),
       creator: creator.trim() || undefined,
       cover,
+      coverShape: coverShape ?? undefined,
       rating,
       abandoned: abandoned || undefined,
       progress: abandoned ? progress : undefined,
@@ -177,14 +183,14 @@ function EditForm({ existing }: { existing?: Review }) {
                 {cover ? (
                   <Image
                     source={{ uri: cover }}
-                    style={{ width: 64, height: 96, borderRadius: RADIUS.sm }}
+                    style={{ width: thumb.w, height: thumb.h, borderRadius: RADIUS.sm }}
                     resizeMode="cover"
                   />
                 ) : (
                   <View
                     style={{
-                      width: 64,
-                      height: 96,
+                      width: thumb.w,
+                      height: thumb.h,
                       borderRadius: RADIUS.sm,
                       backgroundColor: meta.fill,
                       borderWidth: 1,
@@ -208,6 +214,7 @@ function EditForm({ existing }: { existing?: Review }) {
                   onPress={chooseCover}
                 />
                 {cover ? <Btn label="Remove" variant="danger" small onPress={() => setCover(undefined)} /> : null}
+                <ShapeChips value={shape} onChange={setCoverShape} />
               </View>
             </View>
 

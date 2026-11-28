@@ -107,13 +107,44 @@ export default function StoryScreen() {
   const variants: StoryVariant[] =
     review.cover && canExtractColours ? ['light', 'dark', 'cover'] : ['light', 'dark'];
 
+  const savedNote = 'Image saved. Open Instagram and add it to your story from your photos.';
+
+  const chip = (key: string, label: string, selected: boolean, onPress: () => void, a11y: string) => (
+    <Pressable
+      key={key}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={a11y}
+      hitSlop={{ top: 4, bottom: 4 }}
+      style={{
+        minHeight: TOUCH.pill,
+        paddingHorizontal: 18,
+        justifyContent: 'center',
+        borderRadius: RADIUS.pill,
+        borderWidth: 1,
+        borderColor: selected ? BLUE_BORDER : c.glassBorder,
+        backgroundColor: c.glass,
+        overflow: 'hidden',
+      }}
+    >
+      {selected ? <BlueFill /> : null}
+      <Text
+        style={[
+          { fontFamily: FONTS.bodyBold, fontSize: SIZES.label, color: c.text },
+          selected ? ON_BLUE_TEXT : null,
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+
   const onShare = async () => {
     if (!blob) return;
     try {
       const result = await shareBlob(blob, filename);
-      if (result === 'downloaded') {
-        setNote('Image saved. Open Instagram and add it to your story from your photos.');
-      }
+      if (result === 'downloaded') setNote(savedNote);
     } catch {
       notify('Could not share the image.');
     }
@@ -123,7 +154,7 @@ export default function StoryScreen() {
     if (!blob) return;
     try {
       downloadBlob(blob, filename);
-      setNote('Image saved. Open Instagram and add it to your story from your photos.');
+      setNote(savedNote);
     } catch {
       notify('Could not save the image.');
     }
@@ -173,39 +204,7 @@ export default function StoryScreen() {
       </View>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {variants.map(v => {
-          const selected = v === variant;
-          return (
-            <Pressable
-              key={v}
-              onPress={() => setVariant(v)}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              accessibilityLabel={`${VARIANT_LABEL[v]} story`}
-              hitSlop={{ top: 4, bottom: 4 }}
-              style={{
-                minHeight: TOUCH.pill,
-                paddingHorizontal: 18,
-                justifyContent: 'center',
-                borderRadius: RADIUS.pill,
-                borderWidth: 1,
-                borderColor: selected ? BLUE_BORDER : c.glassBorder,
-                backgroundColor: c.glass,
-                overflow: 'hidden',
-              }}
-            >
-              {selected ? <BlueFill /> : null}
-              <Text
-                style={[
-                  { fontFamily: FONTS.bodyBold, fontSize: SIZES.label, color: c.text },
-                  selected ? ON_BLUE_TEXT : null,
-                ]}
-              >
-                {VARIANT_LABEL[v]}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {variants.map(v => chip(v, VARIANT_LABEL[v], v === variant, () => setVariant(v), `${VARIANT_LABEL[v]} style`))}
       </View>
 
       {exportSupported ? (

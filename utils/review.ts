@@ -1,3 +1,5 @@
+import type { Category, CoverShape, Review } from '../types/review';
+
 export const COMMENT_MAX = 280;
 
 export function newId(): string {
@@ -44,4 +46,18 @@ export function slug(text: string): string {
       .replace(/^-+|-+$/g, '')
       .slice(0, 40) || 'review'
   );
+}
+
+/** Album art is square and most other covers are portrait; an entry can override either. */
+export function defaultCoverShape(category: Category): CoverShape {
+  return category === 'music' ? 'square' : 'portrait';
+}
+
+export function coverShapeOf(review: Pick<Review, 'category' | 'coverShape'>): CoverShape {
+  return review.coverShape ?? defaultCoverShape(review.category);
+}
+
+/** Height of a cover of the given width: 2:3 for portrait, 1:1 for square. */
+export function coverHeight(shape: CoverShape, width: number): number {
+  return shape === 'square' ? width : Math.round(width * 1.5);
 }

@@ -1,6 +1,6 @@
 # ⭐ Review Stories
 
-**Log the books, TV, films and music you finish, rate them in stars, and turn any review into an Instagram story.**
+**Log the books, comics, TV, films, games and music you finish, rate them in stars, and turn any review into an Instagram story.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Built with Expo](https://img.shields.io/badge/Built%20with-Expo-000020?logo=expo&logoColor=white)](https://expo.dev)
@@ -12,7 +12,7 @@
 
 ## 📖 What is Review Stories?
 
-Review Stories is a quiet place to log what you have read, watched and listened to. Each entry has a title, a creator, cover art, a rating from one to five stars, the date you finished it (or that you abandoned it, and how far you got) and an optional comment or quote.
+Review Stories is a quiet place to log what you have read, watched, played and listened to. Each entry has a title, a creator, cover art, a rating from one to five stars, the date you finished it (or that you abandoned it, and how far you got) and an optional comment or quote.
 
 Any entry can become a story image sized for Instagram, with the cover, the stars, the date and your comment laid out inside the parts of the screen Instagram does not cover. You then share it from the system share sheet or save it as a PNG.
 
@@ -23,9 +23,9 @@ There is no account, no backend and no tracking. Everything is stored on the dev
 ## ✨ Features
 
 - 📝 **History** — a list of everything you have logged, newest first, filterable by type
-- 🎬 **Four types** — film, TV, book and music, each with its own colour and wording ("Watched on", "Finished on", "Listened on")
+- 🎬 **Six types** — film, TV, book, comic, game and music, each with its own colour and wording ("Watched on", "Finished on", "Read on", "Played on", "Listened on")
 - ⭐ **Star ratings** — tap or drag across the row to set one to five; stars fade out above the value
-- 🖼️ **Cover art** — pick an image, which is downscaled before it is stored
+- 🖼️ **Cover art** — pick an image, which is downscaled before it is stored. Covers are portrait or square: square by default for music, with a switch for audiobooks and anything else
 - 💬 **Comment or quote** — up to 280 characters
 - 📅 **Date consumed** — the browser's date input on web, a native picker on iOS and Android
 - 🚫 **Abandoned** — mark something you stopped before the end, and how far you got as a percentage; it shows on the card and in the story
@@ -55,6 +55,7 @@ ReviewStories/
 │   ├── CategoryChips.tsx     # Type chips for the form and the filter
 │   ├── StarRating.tsx        # Tap or drag one to five stars
 │   ├── PercentSlider.tsx     # Percentage slider with fine-adjust buttons
+│   ├── ShapeChips.tsx        # Portrait or square cover chips
 │   ├── ReviewCard.tsx        # One row of the history
 │   ├── DateField.tsx         # Native date picker (DateField.web.tsx on web)
 │   ├── StoryCanvas.tsx       # The 1080×1920 story image
@@ -68,7 +69,7 @@ ReviewStories/
 │   ├── typography.ts         # Fonts, sizes, radii, touch targets
 │   └── modal.ts              # Bottom sheet tokens
 ├── types/
-│   └── review.ts             # Review, Category, StoryVariant
+│   └── review.ts             # Review, Category, StoryVariant, CoverShape
 ├── utils/
 │   ├── exportStory.web.ts    # Render the story to a PNG, share or download (web)
 │   ├── exportStory.ts        # Native stub
@@ -171,6 +172,7 @@ After the first visit the app works offline. The service worker caches the app a
 ## 📸 How the story image works
 
 - The story is drawn at a fixed **1080×1920** and scaled down for the preview, so the exported PNG is always full size.
+- Covers are drawn in their own shape, portrait or square. A square cover is shorter, so it is drawn wider to fill the same space.
 - Instagram covers roughly the bottom 280px of a story with its reply bar. The logo and `reviewstories.lfranca.uk` sit just above it, and the content is centred in the space above them.
 - The **Cover colours** style reads the three main colours of the cover on a small canvas and builds the background from them, always dark enough for white text. It needs a cover and works on web only.
 - The PNG is rendered ahead of time, as soon as the story opens or the style changes. Browsers only allow `navigator.share` straight from a tap, so the button stays disabled until the image is ready.
@@ -199,9 +201,11 @@ The palette comes from TallyApp, and the app is light only. Cormorant Garamond a
 | Light blue | `#89D4FF` | Music |
 | Pink | `#FE9EC7` | TV |
 | Yellow | `#F9F6C4` | Books |
+| Mint | `#C1E5E2` | Comics |
+| Periwinkle | `#A1A5E3` | Games |
 | Gold | `#FFD02E` | Stars |
 
-Gold is the one colour that is not from TallyApp, because its yellow is too pale to read as a star.
+Gold is the one colour that is not from TallyApp, because its yellow is too pale to read as a star. Mint and periwinkle are blends of two TallyApp hues (light blue with yellow, and pink with blue), because the palette only has four.
 
 **Fonts:** Cormorant Garamond (titles) · Lato (everything else)
 

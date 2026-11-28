@@ -1,4 +1,4 @@
-export type Category = 'film' | 'tv' | 'book' | 'music';
+export type Category = 'film' | 'tv' | 'book' | 'comic' | 'game' | 'music';
 
 export interface Review {
   id: string;
@@ -8,6 +8,8 @@ export interface Review {
   creator?: string;
   /** Cover art as a data URL, downscaled before it is stored. */
   cover?: string;
+  /** Portrait (2:3) or square (1:1). Unset means automatic: square for music, portrait otherwise. */
+  coverShape?: CoverShape;
   /** Whole stars, 1 to 5. */
   rating: number;
   /** Stopped before the end. */
@@ -22,3 +24,5 @@ export interface Review {
 }
 
 export type StoryVariant = 'light' | 'dark' | 'cover';
+
+export type CoverShape = 'portrait' | 'square';

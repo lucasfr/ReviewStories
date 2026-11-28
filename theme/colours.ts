@@ -119,7 +119,9 @@ export const ON_BLUE_TEXT: TextStyle = {
 };
 
 // ─── Categories ───────────────────────────────────────────────────────────────
-// One TallyApp colour each: film blue, TV pink, books yellow, music light blue.
+// One TallyApp colour each: film blue, TV pink, books yellow, music light blue. Comics and games
+// are blends of two of them, since the palette only has four hues: comics mint (light blue and
+// yellow) and games periwinkle (pink and blue).
 
 export interface CategoryMeta {
   label: string;
@@ -134,12 +136,14 @@ export interface CategoryMeta {
   creatorLabel: string;
 }
 
-export const CATEGORY_ORDER: Category[] = ['film', 'tv', 'book', 'music'];
+export const CATEGORY_ORDER: Category[] = ['film', 'tv', 'book', 'comic', 'game', 'music'];
 
 export const CATEGORIES: Record<Category, CategoryMeta> = {
   film:  { label: 'Film',  fill: '#44ACFF', border: 'rgba(68,172,255,0.50)',  textLight: '#1769AE', verb: 'Watched',  creatorLabel: 'Director' },
   tv:    { label: 'TV',    fill: '#FE9EC7', border: 'rgba(254,158,199,0.50)', textLight: '#C2185B', verb: 'Watched',  creatorLabel: 'Creator' },
   book:  { label: 'Book',  fill: '#F9F6C4', border: 'rgba(200,190,80,0.45)',  textLight: '#7A6E10', verb: 'Finished', creatorLabel: 'Author' },
+  comic: { label: 'Comic', fill: '#C1E5E2', border: 'rgba(80,170,160,0.40)',  textLight: '#1F7A6B', verb: 'Read',     creatorLabel: 'Creator' },
+  game:  { label: 'Game',  fill: '#A1A5E3', border: 'rgba(120,125,210,0.45)', textLight: '#4A4FB0', verb: 'Played',   creatorLabel: 'Developer' },
   music: { label: 'Music', fill: '#89D4FF', border: 'rgba(68,172,255,0.35)',  textLight: '#1B6F91', verb: 'Listened', creatorLabel: 'Artist' },
 };
 

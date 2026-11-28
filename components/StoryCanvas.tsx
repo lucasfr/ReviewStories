@@ -1,10 +1,10 @@
 import { forwardRef } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { Review, StoryVariant } from '../types/review';
-import { CATEGORIES, DARK, LIGHT } from '../theme/colours';
+import { CATEGORIES, DARK, LIGHT, type CategoryMeta, type Palette } from '../theme/colours';
 import { coverPalette, DEFAULT_COVER_COLOURS, type CoverColours } from '../theme/coverPalette';
 import { FONTS } from '../theme/typography';
-import { formatDate } from '../utils/review';
+import { coverHeight, coverShapeOf, formatDate } from '../utils/review';
 import { STORY_H, STORY_W } from '../utils/storySize';
 import { AppIcon } from './AppIcon';
 import { Background } from './Background';
@@ -30,6 +30,79 @@ const FOOTER_H = 56;
 const FOOTER_GAP = 8; // footer to reply bar
 const FOOTER_CLEAR = 20; // content to footer
 
+function Pill({ meta, p }: { meta: CategoryMeta; p: Palette }) {
+  return (
+    <View
+      style={{
+        backgroundColor: meta.fill,
+        paddingHorizontal: 36,
+        paddingVertical: 12,
+        borderRadius: 99,
+        borderWidth: 2,
+        borderColor: meta.border,
+      }}
+    >
+      <Text
+        style={{
+          fontFamily: FONTS.bodyBold,
+          fontSize: 30,
+          letterSpacing: 6,
+          textTransform: 'uppercase',
+          color: p.onFill,
+        }}
+      >
+        {meta.label}
+      </Text>
+    </View>
+  );
+}
+
+function CoverArt({
+  review,
+  meta,
+  p,
+  w,
+  h,
+}: {
+  review: Review;
+  meta: CategoryMeta;
+  p: Palette;
+  w: number;
+  h: number;
+}) {
+  return (
+    <View
+      style={{
+        width: w,
+        height: h,
+        borderRadius: 36,
+        overflow: 'hidden',
+        backgroundColor: meta.fill,
+        borderWidth: 2,
+        borderColor: meta.border,
+        alignItems: 'center',
+        justifyContent: 'center',
+        boxShadow: '0 30px 80px rgba(0,0,0,0.25)',
+      }}
+    >
+      {review.cover ? (
+        <Image source={{ uri: review.cover }} style={{ width: w, height: h }} resizeMode="cover" />
+      ) : (
+        <Text style={{ fontFamily: FONTS.headingBold, fontSize: w * 0.4, color: p.onFill }}>
+          {review.title.trim().charAt(0).toUpperCase()}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+function dateLine(review: Review, verb: string): string {
+  const when = formatDate(review.consumedOn);
+  if (!review.abandoned) return `${verb} on ${when}`;
+  const at = typeof review.progress === 'number' ? ` at ${review.progress}%` : '';
+  return `Abandoned${at} on ${when}`;
+}
+
 /**
  * The image that becomes the story. Always drawn at full size; the preview screen scales it
  * down with a transform. It uses its own fixed palette so the export never depends on the
@@ -48,8 +121,11 @@ export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas(
   const meta = CATEGORIES[review.category];
   const quote = review.comment?.trim();
 
-  const coverW = quote ? 320 : 540;
-  const coverH = Math.round(coverW * 1.5);
+  // A square cover is shorter than a portrait one of the same width, so it can be wider.
+  const shape = coverShapeOf(review);
+  const coverW = shape === 'square' ? (quote ? 440 : 680) : quote ? 320 : 540;
+  const coverH = coverHeight(shape, coverW);
+
   const titleSize = review.title.length > 34 ? 56 : 66;
   const quoteSize = !quote ? 0 : quote.length <= 90 ? 56 : quote.length <= 180 ? 48 : 42;
 
@@ -72,55 +148,8 @@ export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas(
           gap: 26,
         }}
       >
-        <View
-          style={{
-            backgroundColor: meta.fill,
-            paddingHorizontal: 36,
-            paddingVertical: 12,
-            borderRadius: 99,
-            borderWidth: 2,
-            borderColor: meta.border,
-          }}
-        >
-          <Text
-            style={{
-              fontFamily: FONTS.bodyBold,
-              fontSize: 30,
-              letterSpacing: 6,
-              textTransform: 'uppercase',
-              color: p.onFill,
-            }}
-          >
-            {meta.label}
-          </Text>
-        </View>
-
-        <View
-          style={{
-            width: coverW,
-            height: coverH,
-            borderRadius: 36,
-            overflow: 'hidden',
-            backgroundColor: meta.fill,
-            borderWidth: 2,
-            borderColor: meta.border,
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 30px 80px rgba(0,0,0,0.25)',
-          }}
-        >
-          {review.cover ? (
-            <Image
-              source={{ uri: review.cover }}
-              style={{ width: coverW, height: coverH }}
-              resizeMode="cover"
-            />
-          ) : (
-            <Text style={{ fontFamily: FONTS.headingBold, fontSize: coverW * 0.4, color: p.onFill }}>
-              {review.title.trim().charAt(0).toUpperCase()}
-            </Text>
-          )}
-        </View>
+        <Pill meta={meta} p={p} />
+        <CoverArt review={review} meta={meta} p={p} w={coverW} h={coverH} />
 
         <Text
           numberOfLines={2}
@@ -155,9 +184,7 @@ export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas(
             textAlign: 'center',
           }}
         >
-          {review.abandoned
-            ? `Abandoned${typeof review.progress === 'number' ? ` at ${review.progress}%` : ''} on ${formatDate(review.consumedOn)}`
-            : `${meta.verb} on ${formatDate(review.consumedOn)}`}
+          {dateLine(review, meta.verb)}
         </Text>
 
         {quote ? (
