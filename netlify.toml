@@ -1,11 +1,32 @@
 [build]
-  command = "npx expo export --platform web && cp -r public/. dist/"
+  # Draw the icons first so the PWA icons always exist, then build the static web app.
+  command = "npm run icons && npx expo export --platform web && cp -r public/. dist/"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "20"
 
+# Single-page app: any route that is not a real file serves index.html.
+# Files that exist (the service worker, manifest, icons, bundles) are still served as themselves.
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
+
+# The service worker must never be cached by the browser or CDN, or updates never arrive.
+[[headers]]
+  for = "/service-worker.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Built bundles and fonts have hashed names, so they can be cached for good.
+[[headers]]
+  for = "/_expo/static/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

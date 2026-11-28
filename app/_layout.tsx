@@ -21,7 +21,18 @@ if (
   'serviceWorker' in navigator
 ) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+    navigator.serviceWorker
+      .register('/service-worker.js')
+      .then(() => navigator.serviceWorker.ready)
+      .then(registration => {
+        // Hand the worker what this first visit already loaded (bundle, fonts, icons), once the
+        // fonts have had time to arrive, so the app works offline straight after install.
+        setTimeout(() => {
+          const urls = performance.getEntriesByType('resource').map(entry => entry.name);
+          registration.active?.postMessage({ type: 'CACHE_URLS', urls });
+        }, 3000);
+      })
+      .catch(() => {});
   });
 }
 

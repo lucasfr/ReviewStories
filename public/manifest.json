@@ -1,8 +1,11 @@
 {
+  "id": "/",
   "name": "Review Stories",
   "short_name": "Review Stories",
   "description": "Log books, TV, films and music, then turn a review into an Instagram story.",
+  "lang": "en-GB",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#EEF4FA",

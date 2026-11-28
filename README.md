@@ -118,16 +118,41 @@ npx expo run:android
 
 Story export is web only for now. On native the story screen shows a preview and a note.
 
-### Build and deploy the PWA
+### Build the PWA locally
 
 ```bash
 npm run build:web
-npx serve dist
+npx serve dist -s
 ```
 
-Open it in Chrome and the install prompt appears in the address bar. On iOS, use Share, then Add to Home Screen.
+The service worker is only registered in production builds, so use this to test installing and offline use. `localhost` counts as a secure context, so the install prompt works there.
 
-The repo includes a `netlify.toml` that builds with `npx expo export --platform web`, publishes `dist` and rewrites every route to `index.html`.
+### Deploy to Netlify
+
+1. Push the repo to GitHub.
+2. In Netlify, choose **Add new site**, then **Import an existing project**, and pick `lucasfr/ReviewStories`.
+3. Leave the build settings as they are. They come from `netlify.toml`, so there is nothing to fill in. Deploy.
+
+Or from the command line:
+
+```bash
+npx netlify-cli deploy --build --prod
+```
+
+Netlify serves the site over HTTPS, which installing and service workers both need. `netlify.toml` does four things:
+
+- Draws the icons at build time, so the PWA icons always exist
+- Builds with `npx expo export --platform web` and publishes `dist`
+- Rewrites every route to `index.html`, so links like `/story` work when opened directly
+- Sets cache headers: the service worker is never cached, so updates arrive, and the hashed bundles are cached for a year
+
+### Install and offline use
+
+- **Chrome and Edge:** use the install icon in the address bar
+- **Android:** Install app from the browser menu
+- **iOS Safari:** Share, then Add to Home Screen (iOS has no install prompt)
+
+After the first visit the app works offline. The service worker caches the app and its fonts, and reviews are stored on the device, so nothing needs a connection. A new deploy is picked up on the next online visit.
 
 ### Other scripts
 
