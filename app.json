@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Review Stories",
+    "slug": "review-stories",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#EEF4FA"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.lucasfranca.reviewstories"
+    },
+    "android": {
+      "package": "com.lucasfranca.reviewstories",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#EEF4FA"
+      }
+    },
+    "scheme": "review-stories",
+    "plugins": [
+      "expo-router",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Review Stories to access your photos so you can choose cover art."
+        }
+      ]
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "Review Stories",
+      "shortName": "Review Stories",
+      "description": "Log books, TV, films and music, then turn a review into an Instagram story.",
+      "themeColor": "#EEF4FA",
+      "backgroundColor": "#EEF4FA",
+      "display": "standalone",
+      "orientation": "portrait"
+    }
+  }
+}

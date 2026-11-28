@@ -1,0 +1,55 @@
+import { ScrollViewStyleReset } from 'expo-router/html';
+
+// Controls the <head> of the web build.
+export default function Root({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-GB">
+      <head>
+        <meta charSet="utf-8" />
+        <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
+        />
+
+        {/* PWA */}
+        <link rel="manifest" href="/manifest.json" />
+        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="Review Stories" />
+        <meta name="theme-color" content="#EEF4FA" />
+        <meta name="color-scheme" content="light" />
+
+        <title>Review Stories</title>
+        <meta
+          name="description"
+          content="Log books, TV, films and music, then turn a review into an Instagram story."
+        />
+
+        <ScrollViewStyleReset />
+
+        <style>{`
+          :root { color-scheme: light; }
+          body { background-color: #EEF4FA; }
+          #root {
+            height: 100vh;
+            height: 100dvh;
+          }
+          /* TallyApp's focus state: blue border with a soft ring */
+          input:focus, textarea:focus {
+            outline: none !important;
+            border-color: rgba(68,172,255,0.5) !important;
+            box-shadow: 0 0 0 3px rgba(68,172,255,0.12) !important;
+          }
+          input, textarea {
+            box-sizing: border-box !important;
+            max-width: 100% !important;
+          }
+        `}</style>
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

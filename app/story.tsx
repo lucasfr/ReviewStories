@@ -1,0 +1,217 @@
+import { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BlueFill } from '../components/BlueFill';
+import { Btn } from '../components/Btn';
+import { StoryCanvas } from '../components/StoryCanvas';
+import { useReviews } from '../storage/ReviewsContext';
+import { BLUE_BORDER, ON_BLUE_TEXT, useColours } from '../theme/colours';
+import { FONTS, RADIUS, SIZES, TOUCH } from '../theme/typography';
+import type { StoryVariant } from '../types/review';
+import { canShareFiles, downloadBlob, renderStoryPng, shareBlob } from '../utils/exportStory';
+import { notify } from '../utils/confirm';
+import { slug } from '../utils/review';
+import { STORY_W } from '../utils/storySize';
+
+type Status = 'idle' | 'rendering' | 'ready' | 'error';
+
+export default function StoryScreen() {
+  const c = useColours();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { reviews, loaded } = useReviews();
+  const review = reviews.find(r => r.id === id);
+
+  const canvasRef = useRef<View>(null);
+  const [variant, setVariant] = useState<StoryVariant>('light');
+  const [status, setStatus] = useState<Status>('idle');
+  const [blob, setBlob] = useState<Blob | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  const exportSupported = Platform.OS === 'web';
+  const previewW = Math.min(width - 56, 340);
+  const scale = previewW / STORY_W;
+
+  // Render the PNG ahead of time. navigator.share only works straight from a tap, so the image
+  // has to exist already when the person presses Share.
+  useEffect(() => {
+    if (!review || !exportSupported) return;
+    let cancelled = false;
+    setStatus('rendering');
+    setBlob(null);
+    setNote(null);
+    const timer = setTimeout(async () => {
+      try {
+        const png = await renderStoryPng(canvasRef.current);
+        if (!cancelled) {
+          setBlob(png);
+          setStatus('ready');
+        }
+      } catch {
+        if (!cancelled) setStatus('error');
+      }
+    }, 350);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [review, variant, exportSupported]);
+
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  if (!loaded) return null;
+
+  if (!review) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 }}>
+        <Text style={{ fontFamily: FONTS.headingItalic, fontSize: SIZES.display, color: c.text }}>
+          Review not found
+        </Text>
+        <Btn label="Back to history" onPress={goBack} />
+      </View>
+    );
+  }
+
+  const filename = `review-story-${slug(review.title)}.png`;
+
+  const onShare = async () => {
+    if (!blob) return;
+    try {
+      const result = await shareBlob(blob, filename);
+      if (result === 'downloaded') {
+        setNote('Image saved. Open Instagram and add it to your story from your photos.');
+      }
+    } catch {
+      notify('Could not share the image.');
+    }
+  };
+
+  const onSave = () => {
+    if (!blob) return;
+    try {
+      downloadBlob(blob, filename);
+      setNote('Image saved. Open Instagram and add it to your story from your photos.');
+    } catch {
+      notify('Could not save the image.');
+    }
+  };
+
+  const shareAvailable = exportSupported && canShareFiles();
+  const busy = status === 'rendering';
+
+  return (
+    <ScrollView
+      contentContainerStyle={{
+        paddingTop: insets.top + 8,
+        paddingBottom: insets.bottom + 32,
+        paddingHorizontal: 28,
+        alignItems: 'center',
+        gap: 20,
+      }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <Pressable
+          onPress={goBack}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          style={{ width: TOUCH.min, height: TOUCH.min, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Ionicons name="chevron-back" size={26} color={c.text} />
+        </Pressable>
+        <Text style={{ fontFamily: FONTS.headingItalic, fontSize: SIZES.screenTitle, color: c.text }}>
+          Story
+        </Text>
+      </View>
+
+      {/* The canvas is always 1080x1920; this wrapper scales it down for the screen. */}
+      <View
+        style={{
+          width: previewW,
+          height: previewW * (16 / 9),
+          borderRadius: RADIUS.lg,
+          overflow: 'hidden',
+          boxShadow: `0 10px 30px ${c.glassShadowMd}`,
+        }}
+      >
+        <View style={{ transform: [{ scale }], transformOrigin: 'top left' }}>
+          <StoryCanvas ref={canvasRef} review={review} variant={variant} />
+        </View>
+      </View>
+
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {(['light', 'dark'] as StoryVariant[]).map(v => {
+          const selected = v === variant;
+          return (
+            <Pressable
+              key={v}
+              onPress={() => setVariant(v)}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              accessibilityLabel={`${v === 'light' ? 'Light' : 'Dark'} story`}
+              hitSlop={{ top: 4, bottom: 4 }}
+              style={{
+                minHeight: TOUCH.pill,
+                paddingHorizontal: 18,
+                justifyContent: 'center',
+                borderRadius: RADIUS.pill,
+                borderWidth: 1,
+                borderColor: selected ? BLUE_BORDER : c.glassBorder,
+                backgroundColor: c.glass,
+                overflow: 'hidden',
+              }}
+            >
+              {selected ? <BlueFill /> : null}
+              <Text
+                style={[
+                  { fontFamily: FONTS.bodyBold, fontSize: SIZES.label, color: c.text },
+                  selected ? ON_BLUE_TEXT : null,
+                ]}
+              >
+                {v === 'light' ? 'Light' : 'Dark'}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {exportSupported ? (
+        <View style={{ alignSelf: 'stretch', gap: 10 }}>
+          {shareAvailable ? (
+            <Btn
+              label={busy ? 'Preparing image…' : 'Share story'}
+              icon="share-outline"
+              onPress={onShare}
+              disabled={!blob}
+            />
+          ) : null}
+          <Btn
+            label={busy ? 'Preparing image…' : 'Save image'}
+            icon="download-outline"
+            variant={shareAvailable ? 'ghost' : 'primary'}
+            onPress={onSave}
+            disabled={!blob}
+          />
+          {status === 'error' ? (
+            <Text style={{ fontFamily: FONTS.body, fontSize: SIZES.bodySmall, color: c.danger, textAlign: 'center' }}>
+              Could not draw the image. Try again, or switch the style.
+            </Text>
+          ) : null}
+          {note ? (
+            <Text style={{ fontFamily: FONTS.body, fontSize: SIZES.bodySmall, color: c.textMuted, textAlign: 'center' }}>
+              {note}
+            </Text>
+          ) : null}
+        </View>
+      ) : (
+        <Text style={{ fontFamily: FONTS.body, fontSize: SIZES.bodySmall, color: c.textMuted, textAlign: 'center' }}>
+          Exporting the image works in the web app for now.
+        </Text>
+      )}
+    </ScrollView>
+  );
+}

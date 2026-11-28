@@ -1,0 +1,16 @@
+{
+  "name": "Review Stories",
+  "short_name": "Review Stories",
+  "description": "Log books, TV, films and music, then turn a review into an Instagram story.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EEF4FA",
+  "theme_color": "#EEF4FA",
+  "categories": ["entertainment", "lifestyle"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
