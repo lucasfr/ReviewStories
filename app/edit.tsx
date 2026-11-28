@@ -27,6 +27,7 @@ import { FONTS, RADIUS, SIZES, TOUCH } from '../theme/typography';
 import type { Category, CoverShape, Review } from '../types/review';
 import { confirmAsync, notify } from '../utils/confirm';
 import { pickCover } from '../utils/pickCover';
+import { ratingInfo } from '../utils/rating';
 import { COMMENT_MAX, defaultCoverShape, newId, todayISO } from '../utils/review';
 
 // Wait for storage before building the form, so an edit opens with the saved values.
@@ -59,6 +60,7 @@ function EditForm({ existing }: { existing?: Review }) {
   const meta = CATEGORIES[category];
   const shape = coverShape ?? defaultCoverShape(category);
   const thumb = shape === 'square' ? { w: 80, h: 80 } : { w: 64, h: 96 };
+  const info = ratingInfo(rating, category);
   const canSave = title.trim().length > 0 && rating >= 1 && !busy;
 
   const label = {
@@ -222,6 +224,16 @@ function EditForm({ existing }: { existing?: Review }) {
             <View style={{ alignSelf: 'flex-start' }}>
               <StarRating value={rating} onChange={setRating} size={42} />
             </View>
+            <Text style={{ marginTop: 8, fontFamily: FONTS.body, fontSize: SIZES.bodySmall, color: c.textMuted }}>
+              {info ? (
+                <>
+                  <Text style={{ fontFamily: FONTS.bodyBold, color: c.text }}>{info.name}</Text>
+                  {info.note ? ` · ${info.note}` : ''}
+                </>
+              ) : (
+                'Tap or drag across the stars'
+              )}
+            </Text>
 
             <View
               style={{

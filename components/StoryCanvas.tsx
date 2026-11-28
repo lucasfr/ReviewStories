@@ -4,6 +4,7 @@ import type { Review, StoryVariant } from '../types/review';
 import { CATEGORIES, DARK, LIGHT, type CategoryMeta, type Palette } from '../theme/colours';
 import { coverPalette, DEFAULT_COVER_COLOURS, type CoverColours } from '../theme/coverPalette';
 import { FONTS } from '../theme/typography';
+import { ratingInfo } from '../utils/rating';
 import { coverHeight, coverShapeOf, formatDate } from '../utils/review';
 import { STORY_H, STORY_W } from '../utils/storySize';
 import { AppIcon } from './AppIcon';
@@ -121,6 +122,9 @@ export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas(
   const meta = CATEGORIES[review.category];
   const quote = review.comment?.trim();
 
+  // The level's name goes under the stars. An abandoned one-star entry skips it, because the
+  // date line already says "Abandoned".
+  const info = review.abandoned && review.rating === 1 ? null : ratingInfo(review.rating, review.category);
   // A square cover is shorter than a portrait one of the same width, so it can be wider.
   const shape = coverShapeOf(review);
   const coverW = shape === 'square' ? (quote ? 440 : 680) : quote ? 320 : 540;
@@ -173,7 +177,23 @@ export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas(
           </Text>
         ) : null}
 
-        <StarRating value={review.rating} size={quote ? 84 : 96} colours={p} />
+        <View style={{ alignItems: 'center' }}>
+          <StarRating value={review.rating} size={quote ? 84 : 96} colours={p} />
+          {info ? (
+            <Text
+              style={{
+                fontFamily: FONTS.bodyBold,
+                fontSize: 34,
+                letterSpacing: 0.5,
+                color: p.text,
+                textAlign: 'center',
+                marginTop: -4,
+              }}
+            >
+              {info.name}
+            </Text>
+          ) : null}
+        </View>
 
         <Text
           style={{

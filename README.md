@@ -24,7 +24,7 @@ There is no account, no backend and no tracking. Everything is stored on the dev
 
 - 📝 **History** — a list of everything you have logged, newest first, filterable by type
 - 🎬 **Six types** — film, TV, book, comic, game and music, each with its own colour and wording ("Watched on", "Finished on", "Read on", "Played on", "Listened on")
-- ⭐ **Star ratings** — tap or drag across the row to set one to five; stars fade out above the value
+- ⭐ **Star ratings** — tap or drag across the row to set one to five; stars fade out above the value. The edit sheet shows what each level means and the story names it
 - 🖼️ **Cover art** — pick an image, which is downscaled before it is stored. Covers are portrait or square: square by default for music, with a switch for audiobooks and anything else
 - 💬 **Comment or quote** — up to 280 characters
 - 📅 **Date consumed** — the browser's date input on web, a native picker on iOS and Android
@@ -33,6 +33,18 @@ There is no account, no backend and no tracking. Everything is stored on the dev
 - 🫧 **Drifting background** — pink and blue washes that move slowly, and hold still if reduced motion is on
 - 🌐 **PWA** — installable, with a service worker for offline use
 - ℹ️ **About screen** — version, licence and credits
+
+### The rating scale
+
+| Stars | Meaning |
+|-------|---------|
+| 1 | Abandoned or wished I had |
+| 2 | Finished, but a slog |
+| 3 | Good. Enjoyable and satisfying, a comfort read |
+| 4 | Great. Rich enough that I thought about it afterward |
+| 5 | Wonder. Changed how I read |
+
+The two lines that mention reading change with the type: a film is "a comfort watch" and "changed how I watch", an album "a comfort listen", and a game "a comfort game" and "changed how I play". The wording lives in `utils/rating.ts`.
 
 ---
 
@@ -76,6 +88,7 @@ ReviewStories/
 │   ├── coverColours.web.ts   # Read a cover's main colours (web)
 │   ├── coverColours.ts       # Native stub
 │   ├── pickCover.ts          # Image picker and downscaling
+│   ├── rating.ts             # The rating scale and its wording
 │   ├── confirm.ts            # Alerts that also work on web
 │   ├── review.ts             # IDs, dates, slugs
 │   └── storySize.ts          # 1080×1920
@@ -214,6 +227,7 @@ Gold is the one colour that is not from TallyApp, because its yellow is too pale
 | To change | Edit |
 |-----------|------|
 | Types, their colours and wording | `CATEGORIES` in `theme/colours.ts` |
+| What each star level means | `utils/rating.ts` |
 | Story layout and sizes | `components/StoryCanvas.tsx` |
 | Footer address | `SHARE_URL` in `components/StoryCanvas.tsx` |
 | Where the content and footer sit | `CONTENT_TOP`, `REPLY_BAR` and the `FOOTER_*` constants in `components/StoryCanvas.tsx` |
