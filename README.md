@@ -171,6 +171,8 @@ Netlify serves the site over HTTPS, which installing and service workers both ne
 - **Android:** Install app from the browser menu
 - **iOS Safari:** Share, then Add to Home Screen (iOS has no install prompt)
 
+On iOS the status bar takes the colour of the page, and Home Screen apps cannot draw underneath it. iOS reads the status bar and icon settings when the icon is added, so after changing them, delete the icon from the Home Screen and add it again.
+
 After the first visit the app works offline. The service worker caches the app and its fonts, and reviews are stored on the device, so nothing needs a connection. A new deploy is picked up on the next online visit.
 
 ### Other scripts

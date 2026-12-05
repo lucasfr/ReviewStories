@@ -19,7 +19,9 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        {/* No apple-mobile-web-app-status-bar-style here. The "default" value forces a white bar, and
+            "black-translucent" is deprecated and always draws white text. Without it, the iOS status bar
+            takes the colour of the page, set below and in theme-color. */}
         <meta name="apple-mobile-web-app-title" content="Review Stories" />
         <meta name="theme-color" content="#EEF4FA" />
         <meta name="color-scheme" content="light" />
@@ -34,7 +36,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
 
         <style>{`
           :root { color-scheme: light; }
-          body { background-color: #EEF4FA; }
+          html, body { background-color: #EEF4FA; }
           #root {
             height: 100vh;
             height: 100dvh;
