@@ -150,12 +150,13 @@ export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas(
         <Pill meta={meta} p={p} />
         <CoverArt review={review} meta={meta} p={p} w={coverW} h={coverH} />
 
+        {/* Cormorant's descenders need a line height of about 1.25; tighter clips the tails of g, j, p, q and y. */}
         <Text
           numberOfLines={2}
           style={{
             fontFamily: FONTS.headingBold,
             fontSize: titleSize,
-            lineHeight: Math.round(titleSize * 1.1),
+            lineHeight: Math.round(titleSize * 1.25),
             color: p.text,
             textAlign: 'center',
           }}
@@ -208,7 +209,7 @@ export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas(
             style={{
               fontFamily: FONTS.headingItalic,
               fontSize: quoteSize,
-              lineHeight: Math.round(quoteSize * 1.2),
+              lineHeight: Math.round(quoteSize * 1.25),
               color: p.text,
               textAlign: 'center',
               maxWidth: 860,

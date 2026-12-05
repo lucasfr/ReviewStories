@@ -65,7 +65,7 @@ export function ReviewCard({ review, onEdit, onStory }: Props) {
           </Text>
           <Text
             numberOfLines={2}
-            style={{ fontFamily: FONTS.headingBold, fontSize: SIZES.sectionTitle, lineHeight: 26, color: c.text }}
+            style={{ fontFamily: FONTS.headingBold, fontSize: SIZES.sectionTitle, lineHeight: 28, color: c.text }}
           >
             {review.title}
           </Text>
@@ -102,7 +102,7 @@ export function ReviewCard({ review, onEdit, onStory }: Props) {
               style={{
                 fontFamily: FONTS.headingItalic,
                 fontSize: SIZES.cardTitle,
-                lineHeight: 22,
+                lineHeight: 23,
                 color: c.textMuted,
                 marginTop: 4,
               }}
