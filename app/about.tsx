@@ -25,7 +25,7 @@ const STEPS: { icon: React.ComponentProps<typeof Ionicons>['name']; title: strin
   {
     icon: 'share-outline',
     title: 'Make a story',
-    body: 'Turn any entry into a 1080 by 1920 image in a light, dark or cover-colour style, then share it or save it for Instagram.',
+    body: 'Turn any entry into a 1080 by 1920 image in a light or dark style, optionally tinted with the colours of the cover, then share it or save it for Instagram.',
   },
   {
     icon: 'lock-closed-outline',

@@ -29,7 +29,7 @@ There is no account, no backend and no tracking. Everything is stored on the dev
 - 💬 **Comment or quote** — up to 280 characters
 - 📅 **Date consumed** — the browser's date input on web, a native picker on iOS and Android
 - 🚫 **Abandoned** — mark something you stopped before the end, and how far you got as a percentage; it shows on the card and in the story
-- 📸 **Story export** — a 1080×1920 image in a light, dark or cover-colour style, with the logo and web address at the foot, shared or saved as a PNG
+- 📸 **Story export** — a 1080×1920 image in a light or dark style, optionally tinted with the colours of the cover, with the logo and web address at the foot, shared or saved as a PNG
 - 🫧 **Drifting background** — pink and blue washes that move slowly, and hold still if reduced motion is on
 - 🌐 **PWA** — installable, with a service worker for offline use
 - ℹ️ **About screen** — version, licence and credits
@@ -187,7 +187,7 @@ After the first visit the app works offline. The service worker caches the app a
 - The story is drawn at a fixed **1080×1920** and scaled down for the preview, so the exported PNG is always full size.
 - Covers are drawn in their own shape, portrait or square. A square cover is shorter, so it is drawn wider to fill the same space.
 - Instagram covers roughly the bottom 280px of a story with its reply bar. The logo and `reviewstories.lfranca.uk` sit just above it, and the content is centred in the space above them.
-- The **Cover colours** style reads the three main colours of the cover on a small canvas and builds the background from them, always dark enough for white text. It needs a cover and works on web only.
+- The **Cover colours** switch reads the three main colours of the cover on a small canvas and tints the background with them, in whichever mode is chosen: a pale tint with dark text in light mode, a deep tint with white text in dark mode. Either way the text stays readable. It needs a cover and works on web only.
 - The PNG is rendered ahead of time, as soon as the story opens or the style changes. Browsers only allow `navigator.share` straight from a tap, so the button stays disabled until the image is ready.
 - Where the browser can share files, **Share story** opens the system share sheet, where Instagram appears. Everywhere else, **Save image** downloads the PNG and you add it to a story from your photos. A web app cannot open Instagram directly.
 - The story uses its own fixed palette, so the export never depends on the device.
@@ -229,6 +229,7 @@ Gold is the one colour that is not from TallyApp, because its yellow is too pale
 | Types, their colours and wording | `CATEGORIES` in `theme/colours.ts` |
 | What each star level means | `utils/rating.ts` |
 | Story layout and sizes | `components/StoryCanvas.tsx` |
+| How cover colours become a background | `coverPalette` in `theme/coverPalette.ts` |
 | Footer address | `SHARE_URL` in `components/StoryCanvas.tsx` |
 | Where the content and footer sit | `CONTENT_TOP`, `REPLY_BAR` and the `FOOTER_*` constants in `components/StoryCanvas.tsx` |
 | Palette | `LIGHT` and `DARK` in `theme/colours.ts` (`DARK` is only used by the story styles) |

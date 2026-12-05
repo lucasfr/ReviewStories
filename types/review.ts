@@ -23,6 +23,6 @@ export interface Review {
   updatedAt: string;
 }
 
-export type StoryVariant = 'light' | 'dark' | 'cover';
+export type StoryVariant = 'light' | 'dark';
 
 export type CoverShape = 'portrait' | 'square';

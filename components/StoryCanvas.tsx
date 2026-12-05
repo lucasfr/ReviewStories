@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import type { Review, StoryVariant } from '../types/review';
 import { CATEGORIES, DARK, LIGHT, type CategoryMeta, type Palette } from '../theme/colours';
-import { coverPalette, DEFAULT_COVER_COLOURS, type CoverColours } from '../theme/coverPalette';
+import { coverPalette, type CoverColours } from '../theme/coverPalette';
 import { FONTS } from '../theme/typography';
 import { ratingInfo } from '../utils/rating';
 import { coverHeight, coverShapeOf, formatDate } from '../utils/review';
@@ -14,7 +14,7 @@ import { StarRating } from './StarRating';
 interface Props {
   review: Review;
   variant: StoryVariant;
-  /** Colours read from the cover, used by the 'cover' style. */
+  /** When set, the background is tinted with these colours, in the light or dark mode. */
   coverColours?: CoverColours | null;
 }
 
@@ -113,12 +113,7 @@ export const StoryCanvas = forwardRef<View, Props>(function StoryCanvas(
   { review, variant, coverColours },
   ref
 ) {
-  const p =
-    variant === 'cover'
-      ? coverPalette(coverColours ?? DEFAULT_COVER_COLOURS)
-      : variant === 'dark'
-        ? DARK
-        : LIGHT;
+  const p = coverColours ? coverPalette(coverColours, variant) : variant === 'dark' ? DARK : LIGHT;
   const meta = CATEGORIES[review.category];
   const quote = review.comment?.trim();
 

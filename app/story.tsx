@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, ScrollView, Switch, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,8 +22,9 @@ type Status = 'idle' | 'rendering' | 'ready' | 'error';
 const VARIANT_LABEL: Record<StoryVariant, string> = {
   light: 'Light',
   dark: 'Dark',
-  cover: 'Cover colours',
 };
+
+const VARIANTS: StoryVariant[] = ['light', 'dark'];
 
 export default function StoryScreen() {
   const c = useColours();
@@ -36,6 +37,8 @@ export default function StoryScreen() {
 
   const canvasRef = useRef<View>(null);
   const [variant, setVariant] = useState<StoryVariant>('light');
+  // Tint the background with colours from the cover, in whichever mode is chosen.
+  const [tint, setTint] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const [blob, setBlob] = useState<Blob | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -45,9 +48,9 @@ export default function StoryScreen() {
   const previewW = Math.min(width - 56, 340);
   const scale = previewW / STORY_W;
 
-  // The cover style needs the cover's colours before it can be drawn.
+  // Tinting needs the cover's colours before it can be drawn.
   useEffect(() => {
-    if (variant !== 'cover' || !review?.cover) return;
+    if (!tint || !review?.cover) return;
     let cancelled = false;
     setCoverColours(null);
     extractCoverColours(review.cover).then(colours => {
@@ -56,13 +59,13 @@ export default function StoryScreen() {
     return () => {
       cancelled = true;
     };
-  }, [variant, review?.cover]);
+  }, [tint, review?.cover]);
 
   // Render the PNG ahead of time. navigator.share only works straight from a tap, so the image
   // has to exist already when the person presses Share.
   useEffect(() => {
     if (!review || !exportSupported) return;
-    if (variant === 'cover' && review.cover && !coverColours) {
+    if (tint && review.cover && !coverColours) {
       setStatus('rendering');
       setBlob(null);
       return;
@@ -86,7 +89,7 @@ export default function StoryScreen() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [review, variant, coverColours, exportSupported]);
+  }, [review, variant, tint, coverColours, exportSupported]);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -104,8 +107,7 @@ export default function StoryScreen() {
   }
 
   const filename = `review-story-${slug(review.title)}.png`;
-  const variants: StoryVariant[] =
-    review.cover && canExtractColours ? ['light', 'dark', 'cover'] : ['light', 'dark'];
+  const canTint = !!review.cover && canExtractColours;
 
   const savedNote = 'Image saved. Open Instagram and add it to your story from your photos.';
 
@@ -199,13 +201,45 @@ export default function StoryScreen() {
         }}
       >
         <View style={{ transform: [{ scale }], transformOrigin: 'top left' }}>
-          <StoryCanvas ref={canvasRef} review={review} variant={variant} coverColours={coverColours} />
+          <StoryCanvas
+            ref={canvasRef}
+            review={review}
+            variant={variant}
+            coverColours={tint ? coverColours : null}
+          />
         </View>
       </View>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {variants.map(v => chip(v, VARIANT_LABEL[v], v === variant, () => setVariant(v), `${VARIANT_LABEL[v]} style`))}
+        {VARIANTS.map(v => chip(v, VARIANT_LABEL[v], v === variant, () => setVariant(v), `${VARIANT_LABEL[v]} style`))}
       </View>
+
+      {canTint ? (
+        <View
+          style={{
+            alignSelf: 'stretch',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: FONTS.bodyBold, fontSize: SIZES.bodySmall, color: c.text }}>Cover colours</Text>
+            <Text style={{ fontFamily: FONTS.body, fontSize: SIZES.label, color: c.textMuted }}>
+              Tint the background with colours from the cover
+            </Text>
+          </View>
+          <Switch
+            value={tint}
+            onValueChange={setTint}
+            trackColor={{ false: c.track, true: c.primary }}
+            thumbColor="#FFFFFF"
+            ios_backgroundColor={c.track}
+            accessibilityLabel="Cover colours"
+          />
+        </View>
+      ) : null}
 
       {exportSupported ? (
         <View style={{ alignSelf: 'stretch', gap: 10 }}>

@@ -1,9 +1,11 @@
 // ─── Cover-colour story style ─────────────────────────────────────────────────
-// Turns the three main colours of a cover into a story palette: a deep tint of the dominant
-// colour for the page, the three colours as the background washes, and white text. The page is
-// always dark enough for white text to stay readable, whatever the cover looks like.
+// Turns the three main colours of a cover into a story palette, in either mode:
+//   dark:  a deep tint of the dominant colour for the page, with white text
+//   light: a pale tint of the dominant colour for the page, with text in a deep shade of it
+// In both, the three colours become the background washes. The page is always dark enough (or
+// light enough) for its text to stay readable, whatever the cover looks like.
 
-import { DARK, type Palette } from './colours';
+import { DARK, LIGHT, type Palette } from './colours';
 
 export interface CoverColours {
   dominant: string;
@@ -55,16 +57,40 @@ function hslToHex(h: number, s: number, l: number): string {
   return `#${to(r)}${to(g)}${to(b)}`;
 }
 
+function withAlpha(hex: string, alpha: number): string {
+  const [r, g, b] = hexToRgb(hex);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
 /** Keeps greys grey: only boosts saturation when the colour has some to begin with. */
 const saturation = (s: number, min: number, max: number) => (s < 0.12 ? s : clamp(s, min, max));
 
-export function coverPalette(colours: CoverColours): Palette {
+export function coverPalette(colours: CoverColours, mode: 'light' | 'dark' = 'dark'): Palette {
   const [hd, sd] = rgbToHsl(...hexToRgb(colours.dominant));
 
   const wash = (hex: string, lightness: number) => {
     const [h, s] = rgbToHsl(...hexToRgb(hex));
     return hslToHex(h, saturation(s, 0.45, 0.9), lightness);
   };
+
+  if (mode === 'light') {
+    const bg = hslToHex(hd, saturation(sd, 0.25, 0.7), 0.94);
+    const ink = (lightness: number, maxSat: number) => hslToHex(hd, saturation(sd, 0.1, maxSat), lightness);
+    return {
+      ...LIGHT,
+      bg,
+      text: ink(0.15, 0.4),
+      textMuted: ink(0.34, 0.3),
+      textDim: ink(0.5, 0.3),
+      dot: withAlpha(ink(0.4, 0.5), 0.14),
+      // The washes keep the pink / blue / light blue slots of the app background:
+      // top left, bottom right and top right.
+      blobPink: wash(colours.secondary, 0.68),
+      blobBlue: wash(colours.dominant, 0.62),
+      blobAqua: wash(colours.accent, 0.72),
+      blobAlpha: 0.5,
+    };
+  }
 
   return {
     ...DARK,
@@ -73,8 +99,6 @@ export function coverPalette(colours: CoverColours): Palette {
     textMuted: 'rgba(255,255,255,0.78)',
     textDim: 'rgba(255,255,255,0.55)',
     dot: 'rgba(255,255,255,0.10)',
-    // The washes keep the pink / blue / light blue slots of the app background:
-    // top left, bottom right and top right.
     blobPink: wash(colours.secondary, 0.55),
     blobBlue: wash(colours.dominant, 0.5),
     blobAqua: wash(colours.accent, 0.6),
