@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlueFill } from '../../components/BlueFill';
 import { Btn } from '../../components/Btn';
@@ -19,6 +20,9 @@ export default function QuotesScreen() {
   const insets = useSafeAreaInsets();
   const { quotes, loaded } = useQuotes();
   const [filter, setFilter] = useState<Category | 'all'>('all');
+  // Both tabs stay mounted, and on web the one you left can still show through the transparent
+  // scene. Draw nothing while this tab is not the focused one (state is kept).
+  const focused = useIsFocused();
 
   const shown = useMemo(
     () => (filter === 'all' ? quotes : quotes.filter(q => q.category === filter)),
@@ -74,6 +78,8 @@ export default function QuotesScreen() {
       </View>
     </GlassCard>
   ) : null;
+
+  if (!focused) return null;
 
   return (
     <View style={{ flex: 1 }}>

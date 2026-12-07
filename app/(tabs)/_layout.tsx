@@ -1,5 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CATEGORIES, useColours } from '../../theme/colours';
 import { FONTS, SIZES } from '../../theme/typography';
 
@@ -7,6 +8,7 @@ import { FONTS, SIZES } from '../../theme/typography';
 // background drawn in the root layout shows through both.
 export default function TabsLayout() {
   const c = useColours();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -15,8 +17,13 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: 'transparent' },
         tabBarActiveTintColor: CATEGORIES.film.textLight,
         tabBarInactiveTintColor: c.textMuted,
-        tabBarLabelStyle: { fontFamily: FONTS.bodyBold, fontSize: SIZES.label },
+        tabBarLabelStyle: { fontFamily: FONTS.bodyBold, fontSize: SIZES.labelSmall, marginTop: 2 },
+        // An explicit height, because the default 49px is too short for the icon plus a 12px label
+        // and clips the label. The bottom inset is added on top, for the home indicator.
         tabBarStyle: {
+          height: 64 + insets.bottom,
+          paddingTop: 8,
+          paddingBottom: 8 + insets.bottom,
           backgroundColor: c.sheet,
           borderTopColor: c.glassBorder,
           borderTopWidth: 1,
