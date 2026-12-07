@@ -39,7 +39,9 @@ function quoteSizeFor(length: number): number {
   if (length <= 140) return 80;
   if (length <= 220) return 66;
   if (length <= 320) return 54;
-  return 46;
+  if (length <= 450) return 46;
+  if (length <= 600) return 40;
+  return 36;
 }
 
 /**

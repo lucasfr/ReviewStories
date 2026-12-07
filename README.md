@@ -211,7 +211,7 @@ The quote story is drawn on the same fixed 1080×1920 canvas, with its own layou
 
 - The cover sits at the top left, with the title, creator, location and date centred beside it.
 - Below it, with clear space between, is a very large opening quote mark in Libre Baskerville bold, faint so it reads as a watermark, with the quote to its right in Cormorant Garamond italic.
-- The quote's type size steps down as it gets longer (96px for short lines, 46px at the 400-character limit), so it stays inside the safe area.
+- The quote's type size steps down as it gets longer (96px for short lines, 36px at the 700-character limit), so it stays inside the safe area.
 - Everything sits inside Instagram's dead zones: 250px clear at the top and at the bottom, and 72px at the sides. The logo and address sit just above the bottom margin. The margins are `SAFE_TOP`, `SAFE_BOTTOM` and `SAFE_SIDE` in `utils/storySize.ts`.
 - Light, dark and the cover-colour tint work as they do on the review story, and the quote mark takes the dominant cover colour when the tint is on.
 

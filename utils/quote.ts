@@ -1,7 +1,7 @@
 import type { Category } from '../types/review';
 
 /** Longest quote the form accepts. The story shrinks the type in steps to fit up to this. */
-export const QUOTE_MAX = 400;
+export const QUOTE_MAX = 700;
 
 /** What "where in it" means for each type, and an example of what to type. */
 export const LOCATION_HINT: Record<Category, { label: string; placeholder: string }> = {
