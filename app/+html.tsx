@@ -36,10 +36,15 @@ export default function Root({ children }: { children: React.ReactNode }) {
 
         <style>{`
           :root { color-scheme: light; }
-          html, body { background-color: #EEF4FA; }
+          html, body { background-color: #EEF4FA; height: 100%; overflow: hidden; overscroll-behavior: none; }
+          /* Pin the app to the visible area. In an installed iOS web app 100vh and 100dvh can be taller
+             than what is on screen, which pushed the tab bar's labels off the bottom. */
           #root {
-            height: 100vh;
-            height: 100dvh;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
           }
           /* TallyApp's focus state: blue border with a soft ring */
           input:focus, textarea:focus {

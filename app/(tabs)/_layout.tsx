@@ -1,3 +1,4 @@
+import { Platform, type ViewStyle } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +11,17 @@ export default function TabsLayout() {
   const c = useColours();
   const insets = useSafeAreaInsets();
 
+  // On web the home-indicator inset comes straight from CSS, so it is right from the first frame
+  // in an installed iOS app, instead of waiting on a measured value. The cast is because React
+  // Native's types do not know calc() and env().
+  const webSafeArea =
+    Platform.OS === 'web'
+      ? ({
+          height: 'calc(76px + env(safe-area-inset-bottom, 0px))',
+          paddingBottom: 'calc(8px + env(safe-area-inset-bottom, 0px))',
+        } as unknown as ViewStyle)
+      : null;
+
   return (
     <Tabs
       screenOptions={{
@@ -19,16 +31,21 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: c.textMuted,
         tabBarLabelStyle: { fontFamily: FONTS.bodyBold, fontSize: SIZES.labelSmall, marginTop: 2 },
         // An explicit height, because the default 49px is too short for the icon plus a 12px label
-        // and clips the label. The bottom inset is added on top, for the home indicator.
-        tabBarStyle: {
-          height: 64 + insets.bottom,
-          paddingTop: 8,
-          paddingBottom: 8 + insets.bottom,
-          backgroundColor: c.sheet,
-          borderTopColor: c.glassBorder,
-          borderTopWidth: 1,
-          elevation: 0,
-        },
+        // and clips the label. The items' own padding is removed so the space is predictable, and
+        // the bottom inset is added on top, for the home indicator.
+        tabBarItemStyle: { paddingVertical: 0 },
+        tabBarStyle: [
+          {
+            height: 76 + insets.bottom,
+            paddingTop: 6,
+            paddingBottom: 8 + insets.bottom,
+            backgroundColor: c.sheet,
+            borderTopColor: c.glassBorder,
+            borderTopWidth: 1,
+            elevation: 0,
+          },
+          webSafeArea,
+        ],
       }}
     >
       <Tabs.Screen
