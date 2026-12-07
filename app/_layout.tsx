@@ -9,7 +9,9 @@ import {
   CormorantGaramond_700Bold,
 } from '@expo-google-fonts/cormorant-garamond';
 import { Lato_400Regular, Lato_700Bold } from '@expo-google-fonts/lato';
+import { LibreBaskerville_700Bold } from '@expo-google-fonts/libre-baskerville';
 import { Background } from '../components/Background';
+import { QuotesProvider } from '../storage/QuotesContext';
 import { ReviewsProvider } from '../storage/ReviewsContext';
 import { useColours } from '../theme/colours';
 
@@ -45,6 +47,8 @@ export default function RootLayout() {
     'CormorantGaramond-Bold': CormorantGaramond_700Bold,
     Lato: Lato_400Regular,
     'Lato-Bold': Lato_700Bold,
+    // The big opening quote mark on the quote story.
+    'LibreBaskerville-Bold': LibreBaskerville_700Bold,
   });
 
   if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
@@ -60,21 +64,32 @@ export default function RootLayout() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Background colours={c} animated />
       <ReviewsProvider>
-        <ThemeProvider value={navTheme}>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
-            <Stack.Screen name="index" />
-            <Stack.Screen name="story" />
-            <Stack.Screen name="about" />
-            <Stack.Screen
-              name="edit"
-              options={{
-                presentation: 'transparentModal',
-                animation: 'slide_from_bottom',
-                contentStyle: { backgroundColor: 'transparent' },
-              }}
-            />
-          </Stack>
-        </ThemeProvider>
+        <QuotesProvider>
+          <ThemeProvider value={navTheme}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="story" />
+              <Stack.Screen name="quote-story" />
+              <Stack.Screen name="about" />
+              <Stack.Screen
+                name="edit"
+                options={{
+                  presentation: 'transparentModal',
+                  animation: 'slide_from_bottom',
+                  contentStyle: { backgroundColor: 'transparent' },
+                }}
+              />
+              <Stack.Screen
+                name="quote-edit"
+                options={{
+                  presentation: 'transparentModal',
+                  animation: 'slide_from_bottom',
+                  contentStyle: { backgroundColor: 'transparent' },
+                }}
+              />
+            </Stack>
+          </ThemeProvider>
+        </QuotesProvider>
       </ReviewsProvider>
       <StatusBar style="dark" />
     </View>

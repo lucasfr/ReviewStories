@@ -8,6 +8,7 @@ export const FONTS = {
   headingBold:   'CormorantGaramond-Bold',
   body:          'Lato',
   bodyBold:      'Lato-Bold',
+  quoteMark:     'LibreBaskerville-Bold',
 } as const;
 
 export const SIZES = {

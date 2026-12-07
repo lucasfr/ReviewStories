@@ -3,40 +3,40 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BlueFill } from '../components/BlueFill';
-import { Btn } from '../components/Btn';
-import { CategoryChips } from '../components/CategoryChips';
-import { GlassCard } from '../components/GlassCard';
-import { ReviewCard } from '../components/ReviewCard';
-import { useReviews } from '../storage/ReviewsContext';
-import { BLUE_BORDER, useColours } from '../theme/colours';
-import { FONTS, SIZES, TOUCH } from '../theme/typography';
-import type { Category } from '../types/review';
+import { BlueFill } from '../../components/BlueFill';
+import { Btn } from '../../components/Btn';
+import { CategoryChips } from '../../components/CategoryChips';
+import { GlassCard } from '../../components/GlassCard';
+import { QuoteCard } from '../../components/QuoteCard';
+import { useQuotes } from '../../storage/QuotesContext';
+import { BLUE_BORDER, useColours } from '../../theme/colours';
+import { FONTS, SIZES, TOUCH } from '../../theme/typography';
+import type { Category } from '../../types/review';
 
-export default function HistoryScreen() {
+export default function QuotesScreen() {
   const c = useColours();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { reviews, loaded } = useReviews();
+  const { quotes, loaded } = useQuotes();
   const [filter, setFilter] = useState<Category | 'all'>('all');
 
   const shown = useMemo(
-    () => (filter === 'all' ? reviews : reviews.filter(r => r.category === filter)),
-    [reviews, filter]
+    () => (filter === 'all' ? quotes : quotes.filter(q => q.category === filter)),
+    [quotes, filter]
   );
 
-  const openEdit = (id?: string) => router.push({ pathname: '/edit', params: id ? { id } : {} });
-  const openStory = (id: string) => router.push({ pathname: '/story', params: { id } });
+  const openEdit = (id?: string) => router.push({ pathname: '/quote-edit', params: id ? { id } : {} });
+  const openStory = (id: string) => router.push({ pathname: '/quote-story', params: { id } });
 
   const header = (
     <View style={{ paddingTop: insets.top + 16, paddingBottom: 16, gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <View>
           <Text style={{ fontFamily: FONTS.headingBold, fontSize: SIZES.hero, color: c.text }}>
-            Review <Text style={{ fontFamily: FONTS.headingItalic }}>Stories</Text>
+            Quote <Text style={{ fontFamily: FONTS.headingItalic }}>Stories</Text>
           </Text>
           <Text style={{ fontFamily: FONTS.body, fontSize: SIZES.bodySmall, color: c.textMuted }}>
-            {loaded ? `${reviews.length} ${reviews.length === 1 ? 'review' : 'reviews'} logged` : ' '}
+            {loaded ? `${quotes.length} ${quotes.length === 1 ? 'quote' : 'quotes'} saved` : ' '}
           </Text>
         </View>
         <Pressable
@@ -56,7 +56,7 @@ export default function HistoryScreen() {
     <GlassCard style={{ marginTop: 8 }}>
       <View style={{ padding: 24, alignItems: 'center', gap: 12 }}>
         <Text style={{ fontFamily: FONTS.headingItalic, fontSize: SIZES.display, color: c.text }}>
-          {reviews.length === 0 ? 'Nothing logged yet' : 'Nothing here'}
+          {quotes.length === 0 ? 'No quotes yet' : 'Nothing here'}
         </Text>
         <Text
           style={{
@@ -66,11 +66,11 @@ export default function HistoryScreen() {
             textAlign: 'center',
           }}
         >
-          {reviews.length === 0
-            ? 'Add a book, show, film or album, then turn it into a story.'
-            : 'No reviews in this category yet.'}
+          {quotes.length === 0
+            ? 'Save a line from a book, film, show, game or album, then turn it into a story.'
+            : 'No quotes in this category yet.'}
         </Text>
-        <Btn label="Add a review" icon="add" onPress={() => openEdit()} />
+        <Btn label="Add a quote" icon="add" onPress={() => openEdit()} />
       </View>
     </GlassCard>
   ) : null;
@@ -79,25 +79,25 @@ export default function HistoryScreen() {
     <View style={{ flex: 1 }}>
       <FlatList
         data={shown}
-        keyExtractor={r => r.id}
+        keyExtractor={q => q.id}
         ListHeaderComponent={header}
         ListEmptyComponent={empty}
         renderItem={({ item }) => (
-          <ReviewCard review={item} onEdit={() => openEdit(item.id)} onStory={() => openStory(item.id)} />
+          <QuoteCard quote={item} onEdit={() => openEdit(item.id)} onStory={() => openStory(item.id)} />
         )}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 110 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 110 }}
         showsVerticalScrollIndicator={false}
       />
 
       <Pressable
         onPress={() => openEdit()}
         accessibilityRole="button"
-        accessibilityLabel="Add a review"
+        accessibilityLabel="Add a quote"
         style={({ pressed }) => [
           styles.fab,
           {
-            bottom: insets.bottom + 24,
+            bottom: 24,
             opacity: pressed ? 0.85 : 1,
             boxShadow: `0 8px 20px ${c.glassShadowMd}`,
           },

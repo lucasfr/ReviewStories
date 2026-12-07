@@ -30,6 +30,7 @@ There is no account, no backend and no tracking. Everything is stored on the dev
 - 📅 **Date consumed** — the browser's date input on web, a native picker on iOS and Android
 - 🚫 **Abandoned** — mark something you stopped before the end, and how far you got as a percentage; it shows on the card and in the story
 - 📸 **Story export** — a 1080×1920 image in a light or dark style, optionally tinted with the colours of the cover, with the logo and web address at the foot, shared or saved as a PNG
+- 💬 **Quotes tab** — save lines from a book, film, show, game or album with the same cover, type and date as a review but no rating, and turn each into a story of its own: the cover and details at the top left, a very large faint opening quote mark with the quote beside it
 - 🫧 **Drifting background** — pink and blue washes that move slowly, and hold still if reduced motion is on
 - 🌐 **PWA** — installable, with a service worker for offline use
 - ℹ️ **About screen** — version, licence and credits
@@ -55,9 +56,14 @@ ReviewStories/
 ├── app/
 │   ├── _layout.tsx           # Root layout: fonts, transparent nav theme, background, service worker
 │   ├── +html.tsx             # Web <head>: manifest, icons, focus styles
-│   ├── index.tsx             # History: type filter, review cards, add button
-│   ├── edit.tsx              # Create and edit bottom sheet
-│   ├── story.tsx             # Story preview, style switch, share and save
+│   ├── (tabs)/
+│   │   ├── _layout.tsx       # The Reviews and Quotes tab bar
+│   │   ├── index.tsx         # History: type filter, review cards, add button
+│   │   └── quotes.tsx        # Quotes: type filter, quote cards, add button
+│   ├── edit.tsx              # Create and edit a review (bottom sheet)
+│   ├── story.tsx             # Review story preview, style switch, share and save
+│   ├── quote-edit.tsx        # Create and edit a quote (bottom sheet)
+│   ├── quote-story.tsx       # Quote story preview, style switch, share and save
 │   └── about.tsx             # About, licence and credits
 ├── components/
 │   ├── Background.tsx        # Dot grid and drifting pink and blue washes
@@ -69,19 +75,23 @@ ReviewStories/
 │   ├── PercentSlider.tsx     # Percentage slider with fine-adjust buttons
 │   ├── ShapeChips.tsx        # Portrait or square cover chips
 │   ├── ReviewCard.tsx        # One row of the history
+│   ├── QuoteCard.tsx         # One row of the quotes list
 │   ├── DateField.tsx         # Native date picker (DateField.web.tsx on web)
-│   ├── StoryCanvas.tsx       # The 1080×1920 story image
+│   ├── StoryCanvas.tsx       # The 1080×1920 review story image
+│   ├── QuoteStoryCanvas.tsx  # The 1080×1920 quote story image
 │   └── AppIcon.tsx           # The icon, drawn in SVG for the About screen
 ├── storage/
-│   ├── storage.ts            # AsyncStorage read and write
-│   └── ReviewsContext.tsx    # Reviews state and save/remove
+│   ├── storage.ts            # AsyncStorage read and write, for reviews and quotes
+│   ├── ReviewsContext.tsx    # Reviews state and save/remove
+│   └── QuotesContext.tsx     # Quotes state and save/remove
 ├── theme/
 │   ├── colours.ts            # Palette, category colours, gradient
 │   ├── coverPalette.ts       # Story palette built from a cover's colours
 │   ├── typography.ts         # Fonts, sizes, radii, touch targets
 │   └── modal.ts              # Bottom sheet tokens
 ├── types/
-│   └── review.ts             # Review, Category, StoryVariant, CoverShape
+│   ├── review.ts             # Review, Category, StoryVariant, CoverShape
+│   └── quote.ts              # Quote
 ├── utils/
 │   ├── exportStory.web.ts    # Render the story to a PNG, share or download (web)
 │   ├── exportStory.ts        # Native stub
@@ -89,9 +99,10 @@ ReviewStories/
 │   ├── coverColours.ts       # Native stub
 │   ├── pickCover.ts          # Image picker and downscaling
 │   ├── rating.ts             # The rating scale and its wording
+│   ├── quote.ts              # Quote length limit and the per-type location hint
 │   ├── confirm.ts            # Alerts that also work on web
 │   ├── review.ts             # IDs, dates, slugs
-│   └── storySize.ts          # 1080×1920
+│   └── storySize.ts          # 1080×1920 and the Instagram safe margins
 ├── scripts/
 │   └── make-icons.mjs        # Draws the icon and renders every size
 ├── public/
@@ -194,6 +205,16 @@ After the first visit the app works offline. The service worker caches the app a
 - Where the browser can share files, **Share story** opens the system share sheet, where Instagram appears. Everywhere else, **Save image** downloads the PNG and you add it to a story from your photos. A web app cannot open Instagram directly.
 - The story uses its own fixed palette, so the export never depends on the device.
 
+### The quote story
+
+The quote story is drawn on the same fixed 1080×1920 canvas, with its own layout:
+
+- The cover sits at the top left, with the title, creator, location and date centred beside it.
+- Below it, with clear space between, is a very large opening quote mark in Libre Baskerville bold, faint so it reads as a watermark, with the quote to its right in Cormorant Garamond italic.
+- The quote's type size steps down as it gets longer (96px for short lines, 46px at the 400-character limit), so it stays inside the safe area.
+- Everything sits inside Instagram's dead zones: 250px clear at the top and at the bottom, and 72px at the sides. The logo and address sit just above the bottom margin. The margins are `SAFE_TOP`, `SAFE_BOTTOM` and `SAFE_SIDE` in `utils/storySize.ts`.
+- Light, dark and the cover-colour tint work as they do on the review story, and the quote mark takes the dominant cover colour when the tint is on.
+
 ### Things to know
 
 - **Reviews live in browser storage.** Clearing the site's data deletes them, and there is no export or backup yet.
@@ -222,7 +243,7 @@ The palette comes from TallyApp, and the app is light only. Cormorant Garamond a
 
 Gold is the one colour that is not from TallyApp, because its yellow is too pale to read as a star. Mint and periwinkle are blends of two TallyApp hues (light blue with yellow, and pink with blue), because the palette only has four.
 
-**Fonts:** Cormorant Garamond (titles) · Lato (everything else)
+**Fonts:** Cormorant Garamond (titles) · Lato (everything else) · Libre Baskerville bold (the quote mark only)
 
 ### Customising
 
@@ -231,6 +252,9 @@ Gold is the one colour that is not from TallyApp, because its yellow is too pale
 | Types, their colours and wording | `CATEGORIES` in `theme/colours.ts` |
 | What each star level means | `utils/rating.ts` |
 | Story layout and sizes | `components/StoryCanvas.tsx` |
+| Quote story layout, mark size and type steps | `components/QuoteStoryCanvas.tsx` |
+| Instagram dead zones for the quote story | `SAFE_TOP`, `SAFE_BOTTOM`, `SAFE_SIDE` in `utils/storySize.ts` |
+| Longest quote, and the location label per type | `utils/quote.ts` |
 | How cover colours become a background | `coverPalette` in `theme/coverPalette.ts` |
 | Footer address | `SHARE_URL` in `components/StoryCanvas.tsx` |
 | Where the content and footer sit | `CONTENT_TOP`, `REPLY_BAR` and the `FOOTER_*` constants in `components/StoryCanvas.tsx` |
@@ -261,6 +285,7 @@ Gold is the one colour that is not from TallyApp, because its yellow is too pale
 | `html-to-image` | ^1.11.13 | Rendering the story to a PNG on web |
 | `@expo-google-fonts/cormorant-garamond` | ~0.3.0 | Title font |
 | `@expo-google-fonts/lato` | ~0.3.0 | Body font |
+| `@expo-google-fonts/libre-baskerville` | ~0.3.0 | The big quote mark on quote stories |
 | `@expo/vector-icons` | ^15.0.2 | Interface icons |
 | `sharp` | ^0.34.5 | Rendering the icon PNGs (dev) |
 
